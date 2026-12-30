@@ -1,4 +1,10 @@
 services:
+  cms:
+    healthcheck:
+      start_period: 90s
+  web:
+    healthcheck:
+      start_period: 30s
   setup:
     profiles: [tools]
     build:

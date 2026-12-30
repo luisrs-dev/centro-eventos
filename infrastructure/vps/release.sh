@@ -14,7 +14,7 @@ if [ -L "$root/current" ]; then
   # Respaldar la versión anterior antes de iniciar cambios.
   (cd "$root/current" && bash infrastructure/vps/backup.sh)
 fi
-dc up -d --wait --wait-timeout 240 db cms
+dc up -d --wait --wait-timeout 360 db cms
 dc run --rm --no-deps -T setup
 for sql in history availability; do
   dc exec -T db psql -v ON_ERROR_STOP=1 -U directus < "infrastructure/scripts/$sql.sql"
