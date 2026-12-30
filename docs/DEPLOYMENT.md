@@ -1,0 +1,46 @@
+# Revisión privada del VPS
+
+El repositorio es [centro-eventos](https://github.com/luisrs-dev/centro-eventos). La rama de entrega es main. El Mac envía un archivo de Git por SSH a /home/repositories/centro-eventos. El servidor no necesita acceso a GitHub. Docker Compose usa el proyecto cdr-centro-eventos con volúmenes persistentes para PostgreSQL y archivos de Directus. Solo Astro y Directus escuchan en la interfaz local del VPS. No se configura DNS ni Nginx durante la revisión privada.
+
+## Preparación inicial
+
+En el Mac usa Node según .nvmrc, pnpm y la misma llave SSH que utilizas en el VPS. Instala las dependencias con `pnpm install --frozen-lockfile`. Si no existe .env.vps, copia .env.vps.example ahí y ajusta VPS_HOST al alias de SSH. Mantén VPS_DIR en la subcarpeta exclusiva. Nunca subas llaves, respaldos, .env ni .env.vps.
+
+El servidor requiere Docker Compose, Bash, OpenSSL, tar, ss y flock. Revisa los recursos disponibles y la escritura en /home/repositories. Ejecuta `pnpm init:vps` una sola vez. Crea un .env exclusivo con acceso restringido y credenciales aleatorias. Las direcciones .invalid son identificadores para la prueba. Antes del primer despliegue se pueden cambiar en el servidor. Después administra las cuentas en Directus y sincroniza las credenciales de configuración del servidor. El archivo .env no se reemplaza al desplegar.
+
+## Flujo habitual
+
+Desde la raíz del proyecto, después de revisar y registrar los cambios en main, ejecuta
+
+```sh
+nvm use
+pnpm deploy:vps --dry-run
+git push origin main
+pnpm deploy:vps
+pnpm preview:vps
+```
+
+La simulación valida código, tipos, pruebas, compilación y archivo del commit sin conectarse al VPS. El despliegue toma HEAD con árbol limpio. El push y el despliegue son independientes. La primera carga instala el contenido base. No migra la base local, fotos ni video. Las siguientes conservan los volúmenes y aplican la configuración versionada. Evita editar Directus mientras se respalda y actualiza. El servicio puede interrumpirse unos minutos.
+
+El túnel se mantiene abierto hasta Ctrl+C. Abre la [web privada](http://127.0.0.1:19434/) y [Directus](http://127.0.0.1:19435/admin). Para consultar las credenciales solo en tu terminal privada, desde el Mac y sin compartir el resultado, ejecuta
+
+```sh
+. ./.env.vps
+ssh "$VPS_HOST" 'grep -E "^ADMIN_(EMAIL|PASSWORD)=" /home/repositories/centro-eventos/.env'
+```
+
+Los puertos del túnel deben coincidir con los de init.sh. Si un puerto está ocupado, revisa el proceso antes de continuar. No cierres otros proyectos. Puedes ensayar la pila en memoria con `sh tests/vps.sh` en el Mac con Docker iniciado y el .env local.
+
+## Operación y recuperación
+
+Cada versión queda en releases. El enlace current identifica la última que pasó las comprobaciones HTTP. Compose actualiza los servicios antes de mover el enlace. Un fallo puede dejar una actualización parcial. No hay reversión automática.
+
+Antes de una actualización se guardan database.dump y uploads.tar.gz en backups. Para una copia manual en el VPS, entra en /home/repositories/centro-eventos/current y ejecuta `bash infrastructure/vps/backup.sh`. Programa respaldos externos cifrados y guarda aparte las credenciales del servidor. Vigila el espacio de disco, las imágenes y las versiones acumuladas. La revisión de los archivos del respaldo no sustituye una prueba de restauración.
+
+Para revertir código compatible selecciona la versión previa y ejecuta desde ella `bash infrastructure/vps/release.sh` sin despliegues concurrentes. Para recuperar datos utiliza una instancia aislada con nombre Compose, puertos y volúmenes nuevos. Arranca solo db con una base vacía, importa database.dump con pg_restore -U directus -d directus --exit-on-error --no-owner, restaura uploads.tar.gz en el volumen de archivos con el usuario del CMS y usa los secretos correspondientes. Comprueba acceso, archivos y reservas antes de plantear un cambio de instancia. No borres volúmenes ni restaures sobre la base activa.
+
+## Antes de abrir al público
+
+Confirmar dominios y licencia de Directus, actualizar SITE_URL y CMS_PUBLIC_URL a sus URL HTTPS definitivas, cambiar las cuentas de revisión, comprobar el plan de restauración y preparar certificados. El ejemplo infrastructure/vps/nginx.conf.example queda sin instalar. La publicación pública requiere autorización separada.
+
+Compose monta el secreto db_access a partir de DB_PASSWORD. PostgreSQL y Directus lo leen desde /run/secrets/db_access. Usa Docker Compose con soporte para secretos procedentes de variables de entorno.

@@ -1,0 +1,180 @@
+---
+import { getContent } from "../../lib/directus";
+import { previous } from "../../lib/seo";
+import { facts, cover } from "../../lib/rooms";
+import { tiles } from "../../lib/illustrations";
+import { whatsapp } from "../../lib/links";
+import Site from "../../layouts/Site.astro";
+import Unavailable from "../../components/Unavailable.astro";
+import Rooms from "../../components/Rooms.astro";
+import RoomGallery from "../../components/RoomGallery.astro";
+import Media from "../../components/Media.astro";
+import { Check } from "@lucide/astro";
+const data = await getContent().catch(() => null);
+const slug = Astro.params.slug;
+const room = data?.rooms.find((r) => r.slug === slug);
+const next = slug && data && previous(data.rooms, slug);
+if (next) return Astro.redirect("/salones/" + next + Astro.url.search, 301);
+const missing = !data?.rooms.length || (!!slug && !room);
+if (!data) Astro.response.status = 503;
+else if (missing) Astro.response.status = 404;
+const specs = room
+  ? Object.entries(facts(room)).filter(
+      ([k, v]) => v && !["Características", "Equipamiento"].includes(k),
+    )
+  : [];
+const wa = whatsapp(data?.site.whatsapp || null, room?.name);
+---
+
+{
+  data && !missing ? (
+    <Site
+      data={data}
+      subject={room?.name}
+      title={
+        room?.seo_title ||
+        (room?.name || "Salones para eventos en Linares") +
+          " | " +
+          data.site.business_name
+      }
+      description={
+        room
+          ? room.seo_description || room.short_description || room.description
+          : data.h.rooms_description
+      }
+      image={room ? cover(data, room) : undefined}
+    >
+      {room ? (
+        <section class="wrap block interior">
+          <nav class="crumb">
+            <a href="/">Inicio</a> / <a href="/salones">Salones</a> /{" "}
+            {room.name}
+          </nav>
+          <h1>{room.name}</h1>
+          <p class="intro">{room.short_description}</p>
+          <div class="panorama">
+            <Media
+              data={data}
+              id={cover(data, room)}
+              alt={room.name}
+              tile={tiles[room.slug]}
+              large
+            />
+          </div>
+          {room.description && room.description !== room.short_description && (
+            <p class="intro">{room.description}</p>
+          )}
+          {specs.length > 0 && (
+            <section class="specs">
+              <h2>Ficha técnica</h2>
+              <dl>
+                {specs.map(([k, v]) => (
+                  <div>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+          {[
+            ["Características", room.features],
+            ["Equipamiento", room.equipment],
+          ].map(
+            ([title, value]) =>
+              value?.trim() && (
+                <section class="specs">
+                  <h2>{title}</h2>
+                  <ul>
+                    {value
+                      .split("\n")
+                      .filter((s) => s.trim())
+                      .map((s) => (
+                        <li>
+                          <Check size={20} />
+                          {s}
+                        </li>
+                      ))}
+                  </ul>
+                </section>
+              ),
+          )}
+          <RoomGallery data={data} room={room} />
+          <div class="actions">
+            {data.pages.some((p) => p.page_key === "disponibilidad") && (
+              <a class="btn" href={"/disponibilidad?salon=" + room.slug}>
+                Consultar disponibilidad
+              </a>
+            )}
+            {wa && (
+              <>
+                <a
+                  class="btn quote"
+                  href={whatsapp(
+                    data.site.whatsapp,
+                    "una cotización para el " + room.name,
+                  )}
+                >
+                  Solicitar cotización
+                </a>
+                <a class="textlink" href={wa}>
+                  Consultar por WhatsApp
+                </a>
+              </>
+            )}
+          </div>
+        </section>
+      ) : (
+        <Rooms data={data} />
+      )}
+    </Site>
+  ) : (
+    <Unavailable missing={!!data} />
+  )
+}
+<style>
+  .panorama {
+    margin-block: 28px;
+  }
+  .panorama :global(.visual:not(.sheet)) {
+    aspect-ratio: 2.4;
+  }
+  .panorama :global(.sheet) {
+    max-width: 800px;
+    margin: auto;
+  }
+  .specs,
+  .actions {
+    margin-top: 38px;
+  }
+  dl,
+  ul {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 14px;
+  }
+  dl div {
+    background: #e9f8fa;
+    border-radius: 18px;
+    padding: 20px;
+  }
+  dd {
+    font: 900 23px Nunito;
+    color: var(--ink);
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .quote {
+    background: var(--sun);
+    color: var(--ink);
+  }
+  @media (max-width: 760px) {
+    .panorama :global(.visual:not(.sheet)) {
+      aspect-ratio: 1.4;
+    }
+  }
+</style>

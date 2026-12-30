@@ -1,0 +1,128 @@
+---
+import type { Content, Room } from "../lib/directus";
+import { pictures } from "../lib/rooms";
+import { asset } from "../lib/links";
+import Media from "./Media.astro";
+interface Props {
+  data: Content;
+  room: Room;
+}
+const { data, room } = Astro.props;
+const photos = pictures(data, room);
+---
+
+{
+  photos.length > 0 && (
+    <section class="album">
+      <h2>Galería de {room.name}</h2>
+      <div class="gallery">
+        {photos.map((p, i) => (
+          <a href={asset(p.file!, 1942)}>
+            <Media
+              data={data}
+              id={p.file}
+              alt={p.alt_text || p.title || room.name + " · " + (i + 1)}
+            />
+          </a>
+        ))}
+      </div>
+      <dialog aria-label="Galería ampliada">
+        <form method="dialog">
+          <button>Cerrar ×</button>
+        </form>
+        <img alt="" />
+        <div>
+          {photos.length > 1 && (
+            <button data-dir="-1" aria-label="Foto anterior">
+              ←
+            </button>
+          )}
+          <span aria-live="polite" />
+          {photos.length > 1 && (
+            <button data-dir="1" aria-label="Foto siguiente">
+              →
+            </button>
+          )}
+        </div>
+      </dialog>
+    </section>
+  )
+}
+<script>
+  document.querySelectorAll<HTMLElement>(".album").forEach((album) => {
+    const dialog = album.querySelector("dialog")!;
+    const img = dialog.querySelector("img")!;
+    const links = album.querySelectorAll("a");
+    let index = 0,
+      start = 0;
+    function show(n: number) {
+      index = (n + links.length) % links.length;
+      img.src = links[index].href;
+      img.alt = links[index].querySelector("img")!.alt;
+      dialog.querySelector("span")!.textContent =
+        index + 1 + " de " + links.length;
+    }
+    links.forEach(
+      (link, i) =>
+        (link.onclick = (e) => {
+          if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+          e.preventDefault();
+          show(i);
+          dialog.showModal();
+        }),
+    );
+    dialog
+      .querySelectorAll<HTMLButtonElement>("[data-dir]")
+      .forEach((b) => (b.onclick = () => show(index + Number(b.dataset.dir))));
+    dialog.onkeydown = (e) => {
+      if (e.key === "ArrowLeft") show(index - 1);
+      if (e.key === "ArrowRight") show(index + 1);
+    };
+    img.ontouchstart = (e) => (start = e.touches[0].clientX);
+    img.ontouchend = (e) => {
+      const dx = start - e.changedTouches[0].clientX;
+      if (Math.abs(dx) > 55) show(index + Math.sign(dx));
+    };
+  });
+</script>
+<style>
+  .album {
+    margin-block: 44px;
+  }
+  dialog {
+    background: #062e29fa;
+    color: white;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    padding: 12px;
+  }
+  dialog[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  dialog img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  form {
+    text-align: right;
+  }
+  button {
+    padding: 10px 18px;
+    border-radius: 30px;
+    background: white;
+    color: var(--ink);
+    font-weight: bold;
+    cursor: pointer;
+  }
+  dialog div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+</style>

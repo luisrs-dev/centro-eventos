@@ -1,0 +1,68 @@
+---
+import { getContent } from "../lib/directus";
+import { availability } from "../features/availability/server";
+import { localDate } from "../features/availability/dates";
+import Calendar from "../features/availability/Calendar";
+import Site from "../layouts/Site.astro";
+import Unavailable from "../components/Unavailable.astro";
+import { whatsapp } from "../lib/links";
+Astro.response.headers.set("Cache-Control", "private, no-store");
+const data = await getContent().catch(() => null);
+const page = data?.pages.find((p) => p.page_key === "disponibilidad");
+if (!data) Astro.response.status = 503;
+else if (!page) Astro.response.status = 404;
+const room = data?.rooms.find(
+  (r) => r.slug === Astro.url.searchParams.get("salon"),
+)?.name;
+const first = localDate().slice(0, 7);
+const initialService =
+  data?.services.find((s) => s.slug === Astro.url.searchParams.get("service"))
+    ?.slug || "";
+const query = new URLSearchParams({ month: first });
+if (initialService) query.set("service", initialService);
+const initial = page ? await availability(query).catch(() => null) : null;
+---
+
+{
+  data && page ? (
+    <Site
+      data={data}
+      title={page.seo_title || page.title + " | " + data.site.business_name}
+      description={page.seo_description || page.description}
+      image={page.og_image}
+    >
+      <section class="wrap block interior">
+        <nav class="crumb">
+          <a href="/">{data.site.business_name}</a> / {page.title}
+        </nav>
+        <>
+          <h1>{page.title}</h1>
+          <p class="intro">{page.description}</p>
+        </>
+        {room && (
+          <p>
+            Tu consulta es por <strong>{room}</strong>. El calendario muestra la
+            disponibilidad general del complejo.
+          </p>
+        )}
+        <Calendar
+          room={room}
+          client:load
+          initial={initial}
+          first={first}
+          services={data.services.map(({ slug, name }) => ({ slug, name }))}
+          phone={data.site.whatsapp}
+          initialService={initialService}
+          notice={page.content || ""}
+        />
+        <noscript>
+          Para cambiar de mes, activa JavaScript o{" "}
+          <a href={whatsapp(data.site.whatsapp, room)}>consulta por WhatsApp</a>
+          .
+        </noscript>
+      </section>
+    </Site>
+  ) : (
+    <Unavailable missing={!!data} />
+  )
+}

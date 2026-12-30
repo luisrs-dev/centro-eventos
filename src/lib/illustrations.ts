@@ -1,0 +1,16 @@
+export const tiles: Record<string, number> = {
+  piscinas: 0,
+  "salon-josefina": 1,
+  "salon-vicente": 2,
+  "areas-verdes": 3,
+  "parrillas-y-quinchos": 4,
+  "cancha-de-futbol": 5,
+  "juegos-infantiles": 6,
+  dinosaurio: 7,
+  "paseos-de-curso": 0,
+  matrimonios: 1,
+  "cumpleanos-infantiles": 2,
+  "eventos-empresariales": 3,
+  "cumpleanos-de-adultos": 3,
+  "cursos-de-natacion": 0,
+};

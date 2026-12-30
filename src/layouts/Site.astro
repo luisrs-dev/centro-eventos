@@ -1,0 +1,286 @@
+---
+import { Menu, MessageCircle, MapPin, ArrowUpRight } from "@lucide/astro";
+import type { Content } from "../lib/directus";
+import { asset, safe, whatsapp } from "../lib/links";
+import "../styles/global.css";
+import { pageList, origin as getOrigin } from "../lib/seo";
+interface Props {
+  data: Content;
+  title?: string | null;
+  description?: string | null;
+  image?: string | null;
+  subject?: string;
+  noindex?: boolean;
+}
+const { data, title, description, image, subject } = Astro.props;
+const { site: s, h } = data;
+const home = Astro.url.pathname === "/";
+const name = s.business_name;
+const pageTitle = title || (home && h.seo_title) || s.default_seo_title || name;
+const desc =
+  description ||
+  (home && h.seo_description) ||
+  s.default_seo_description ||
+  s.description;
+const origin = getOrigin(Astro.url);
+const paths = Astro.url.pathname.split("/").filter(Boolean);
+const parent = data.pages.find((p) => p.page_key === paths[0]);
+const crumbs = [
+  { name, url: origin + "/" },
+  ...paths.map((part, index) => ({
+    name:
+      index === 0
+        ? parent?.title || part
+        : subject || pageTitle.split(" | ")[0],
+    url: origin + "/" + paths.slice(0, index + 1).join("/"),
+  })),
+];
+const trail = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: crumbs.map((c, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: c.name,
+    item: c.url,
+  })),
+};
+const footerLinks = pageList(data);
+const extra =
+  paths.length === 2 && ["blog", "servicios"].includes(paths[0])
+    ? {
+        "@context": "https://schema.org",
+        "@type": paths[0] === "blog" ? "Article" : "Service",
+        name: subject || pageTitle,
+        description: desc,
+        url: Astro.url.pathname ? origin + Astro.url.pathname : origin,
+      }
+    : null;
+const canonical = new URL(Astro.url.pathname, origin).href;
+const og = image || (home && h.og_image) || s.default_og_image || h.hero_image;
+const wa = whatsapp(s.whatsapp, subject);
+const visible: Record<string, unknown> = {
+  servicios: h.services_enabled && data.services.length,
+  instalaciones: h.amenities_enabled && data.amenities.length,
+  galeria: h.gallery_enabled && data.gallery.length,
+  contacto: h.contact_enabled,
+  disponibilidad: h.availability_enabled,
+};
+const links = data.nav.filter(
+  (n) =>
+    n.label &&
+    safe(n.url) &&
+    (n.url !== "/salones" || data.rooms.length > 0) &&
+    (!n.url?.startsWith("/#") || visible[n.url.slice(2)]),
+);
+const structured = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name,
+  url: origin,
+  telephone: s.phone || s.whatsapp,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: s.address,
+    addressLocality: s.city,
+    addressRegion: s.region,
+    addressCountry: "CL",
+  },
+};
+---
+
+<!doctype html>
+<html lang="es-CL">
+  <head
+    ><meta charset="utf-8" /><meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>{pageTitle}</title>{
+      Astro.props.noindex && <meta name="robots" content="noindex,follow" />
+    }
+    <meta name="description" content={desc || undefined} /><link
+      rel="canonical"
+      href={canonical}
+    />
+    <meta
+      property="og:title"
+      content={(home && h.og_title) || pageTitle}
+    /><meta
+      property="og:description"
+      content={(home && h.og_description) || desc || undefined}
+    /><meta property="og:type" content="website" /><meta
+      property="og:url"
+      content={canonical}
+    />
+    {
+      og && (
+        <meta
+          property="og:image"
+          content={new URL(asset(og, 1280), origin).href}
+        />
+      )
+    }
+    <meta name="twitter:card" content="summary_large_image" />
+    {s.favicon && <link rel="icon" href={asset(s.favicon, 240)} />}
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify([
+        structured,
+        ...(home ? [] : [trail]),
+        ...(extra ? [extra] : []),
+      ]).replaceAll("<", "\\u003c")}
+    />
+  </head>
+  <body>
+    <a href="#principal" class="skip">Saltar al contenido</a>
+    <header>
+      <div class="wrap bar">
+        <a href="/" class="brand" aria-label={name}>
+          {
+            s.logo && data.media.has(s.logo) ? (
+              <img
+                src={asset(s.logo, 240)}
+                width="156"
+                height="64"
+                alt={name}
+              />
+            ) : (
+              <>
+                <svg
+                  width="55"
+                  height="54"
+                  viewBox="0 0 60 56"
+                  aria-hidden="true"
+                >
+                  <>
+                    <circle cx="31" cy="20" r="11" fill="#ffca27" />
+                    <path
+                      d="M31 2v3m14 2-3 3M17 7l2 3M9 19h5m35 0h4"
+                      stroke="#ffbc08"
+                      stroke-width="3.4"
+                      stroke-linecap="round"
+                    />
+                    <path fill="#58af40" d="M2 32Q15 11 42 36Q20 30 2 32" />
+                    <path d="M4 34Q24 27 54 42Q27 38 4 34" fill="#086c51" />
+                    <path d="M29 29Q50 14 58 35Q45 37 29 29" fill="#138153" />
+                    <path
+                      d="M7 39Q18 36 31 41T53 44Q46 55 30 48T7 39"
+                      fill="#00a9d0"
+                    />
+                  </>
+                </svg>
+                <span>
+                  {name.startsWith("Complejo ") ? (
+                    <>
+                      <small>{name.split(" ")[0]}</small>
+                      {name.slice(9)}
+                    </>
+                  ) : (
+                    name
+                  )}
+                </span>
+              </>
+            )
+          }
+        </a>
+        <nav class="desktop" aria-label="Principal">
+          {
+            links.map((n) => (
+              <a
+                href={n.url!}
+                aria-current={home && n.url === "/" ? "page" : undefined}
+              >
+                {n.label}
+              </a>
+            ))
+          }
+        </nav>
+        {
+          wa && s.quote_label && (
+            <a href={wa} class="btn yellow">
+              <MessageCircle size={19} />
+              {s.quote_label}
+            </a>
+          )
+        }
+        <details class="mobile">
+          <summary aria-label="Menú principal"><Menu /></summary><nav
+            aria-label="Móvil"
+          >
+            {links.map((n) => <a href={n.url!}>{n.label}</a>)}
+          </nav>
+        </details>
+      </div>
+    </header>
+    <main id="principal"><slot /></main>
+    <footer>
+      <div class="wrap">
+        {
+          h.contact_enabled && (
+            <section id="contacto">
+              <div>
+                <>
+                  <h2>{h.contact_title}</h2>
+                  <p>{h.contact_description}</p>
+                  <p>
+                    <MapPin size={18} />
+                    {[s.address, s.city, s.region].filter(Boolean).join(", ")}
+                  </p>
+                  <p>{s.business_hours}</p>
+                </>
+              </div>
+              <div>
+                {wa && (
+                  <a class="btn yellow" href={wa}>
+                    <MessageCircle size={20} />
+                    {h.contact_cta_label} {s.whatsapp}
+                  </a>
+                )}
+                {s.phone && <a href={"tel:" + s.phone}>{s.phone}</a>}
+                {s.email && <a href={"mailto:" + s.email}>{s.email}</a>}
+              </div>
+            </section>
+          )
+        }
+        <nav class="footerlinks" aria-label="Más información">
+          {footerLinks.map((p) => <a href={"/" + p.page_key}>{p.title}</a>)}
+        </nav>
+        <div class="bottom">
+          <span>© {new Date().getFullYear()} {name}. {s.footer_text}</span>
+          {
+            [
+              [s.instagram_url, "Instagram"],
+              [s.facebook_url, "Facebook"],
+              [s.google_maps_url, "Google Maps"],
+            ].map(
+              ([url, label]) =>
+                safe(url) && (
+                  <a href={safe(url)}>
+                    {label}
+                    <ArrowUpRight size={16} />
+                  </a>
+                ),
+            )
+          }
+        </div>
+      </div>
+    </footer>
+    <script>
+      document
+        .querySelectorAll(".mobile a")
+        .forEach((a) =>
+          a.addEventListener("click", () =>
+            a.closest("details")?.removeAttribute("open"),
+          ),
+        );
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          const m = document.querySelector(".mobile[open]");
+          m?.removeAttribute("open");
+          m?.querySelector("summary")?.focus();
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+---
+const { missing = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head
+    ><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>
+      {
+        missing
+          ? "Página no encontrada"
+          : "Servicio temporalmente no disponible"
+      }
+    </title></head
+  ><body
+    ><h1>
+      {
+        missing
+          ? "Página no encontrada"
+          : "No pudimos cargar el contenido en este momento."
+      }
+    </h1><a href="/">Volver al inicio</a></body
+  >
+</html>

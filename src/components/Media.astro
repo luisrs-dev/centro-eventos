@@ -1,0 +1,75 @@
+---
+import type { Content } from "../lib/directus";
+import { asset } from "../lib/links";
+interface Props {
+  data: Content;
+  id?: string | null;
+  alt?: string;
+  tile?: number;
+  large?: boolean;
+  mobile?: string;
+  poster?: string | null;
+}
+const {
+  data,
+  id,
+  alt = "",
+  tile = 0,
+  large = false,
+  mobile,
+  poster,
+} = Astro.props;
+const meta = id && data.media.get(id);
+const venues =
+  !!meta && meta.title === "Ilustración referencial CDR instalaciones";
+const sheet =
+  venues || (!!meta && meta.title === "Ilustración referencial CDR eventos");
+const landscape =
+  !!meta && meta.title === "Ilustración referencial CDR portada";
+const video = !!meta && meta.type.startsWith("video/");
+const ref = sheet || landscape;
+const widths = large ? [768, 1280, 1942] : [480, 768, 960];
+---
+
+{
+  id && meta && (
+    <figure
+      class:list={[
+        "visual",
+        { sheet, landscape, ref, venues, portrait: meta.portrait },
+        "tile" + (tile % (venues ? 8 : 4)),
+      ]}
+    >
+      {video ? (
+        <video
+          controls
+          preload="none"
+          poster={poster ? asset(poster) : undefined}
+          src={asset(id)}
+          aria-label={alt}
+        />
+      ) : (
+        <picture>
+          {mobile && data.media.has(mobile) && (
+            <source media="(max-width:760px)" srcset={asset(mobile, 768)} />
+          )}
+          <img
+            width="1200"
+            height="800"
+            alt={alt}
+            loading={large ? "eager" : "lazy"}
+            fetchpriority={large ? "high" : "auto"}
+            src={asset(id, sheet ? 1536 : large ? 1942 : 768)}
+            srcset={
+              sheet
+                ? undefined
+                : widths.map((w) => asset(id, w) + " " + w + "w").join(", ")
+            }
+            sizes={large ? "100vw" : "(max-width: 760px) 100vw, 35vw"}
+          />
+        </picture>
+      )}
+      {ref && <small>Ilustración referencial</small>}
+    </figure>
+  )
+}

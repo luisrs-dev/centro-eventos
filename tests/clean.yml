@@ -1,0 +1,12 @@
+services:
+  db:
+    volumes: !override
+      - type: tmpfs
+        target: /var/lib/postgresql/data
+  cms:
+    volumes: !override
+      - type: tmpfs
+        target: /directus/uploads
+        tmpfs:
+          mode: 01777
+      - ./infrastructure/directus/extensions:/directus/extensions:ro

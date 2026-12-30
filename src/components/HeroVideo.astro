@@ -1,0 +1,98 @@
+---
+import { Pause, Play } from "@lucide/astro";
+import { asset } from "../lib/links";
+interface Props {
+  id: string;
+  poster?: string;
+}
+const { id, poster } = Astro.props;
+---
+
+<figure class="visual hero-video">
+  <video
+    autoplay
+    controls
+    muted
+    loop
+    playsinline
+    aria-label="Recorrido por el Complejo Don Roberto"
+    poster={poster && asset(poster, 1942)}
+    src={asset(id)}></video>
+</figure>
+<button
+  hidden
+  class="video-toggle"
+  type="button"
+  aria-label="Reproducir video de portada"
+  ><Play aria-hidden="true" size={20} /><Pause
+    aria-hidden="true"
+    size={20}
+  /></button
+>
+<script>
+  const clip = document.querySelector<HTMLVideoElement>(".hero-video video");
+  const toggle = document.querySelector<HTMLButtonElement>(".video-toggle");
+  if (clip && toggle) {
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const frame = clip.closest("figure")!;
+    const failed = () => {
+      frame.remove();
+      toggle.remove();
+    };
+    const state = () => {
+      const playing = !clip.paused;
+      toggle.setAttribute(
+        "aria-label",
+        playing ? "Pausar video de portada" : "Reproducir video de portada",
+      );
+      toggle.classList.toggle("active", playing);
+    };
+    clip.controls = false;
+    clip.muted = true;
+    state();
+    toggle.hidden = false;
+    clip.addEventListener("error", failed);
+    clip.addEventListener("play", state);
+    clip.addEventListener("playing", state);
+    clip.addEventListener("pause", state);
+    const play = () =>
+      clip.play().catch(() => {
+        if (clip.error) failed();
+        else state();
+      });
+    toggle.addEventListener("click", () =>
+      clip.paused ? play() : clip.pause(),
+    );
+    motion.addEventListener("change", () => {
+      if (motion.matches) clip.pause();
+    });
+    if (clip.error) failed();
+    else if (clip.paused) void play();
+  }
+</script>
+<style>
+  .video-toggle {
+    position: absolute;
+    right: 4%;
+    bottom: 54px;
+    z-index: 2;
+    cursor: pointer;
+    background: #073f37e6;
+    color: white;
+    border-radius: 50%;
+    padding: 13px;
+  }
+  .video-toggle:focus-visible {
+    outline: 3px solid var(--sun);
+    outline-offset: 3px;
+  }
+  .video-toggle.active :global(svg:first-child),
+  .video-toggle:not(.active) :global(svg:last-child) {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .video-toggle {
+      bottom: 32px;
+    }
+  }
+</style>

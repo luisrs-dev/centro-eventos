@@ -1,0 +1,73 @@
+name: cdr
+services:
+  db:
+    image: postgres:16.13-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: directus
+      POSTGRES_DB: directus
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_access
+    secrets: [db_access]
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U directus -d directus"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  cms:
+    image: directus/directus:11.17.4
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CMS_PORT}:8055"
+    environment:
+      DB_CLIENT: pg
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: directus
+      DB_USER: directus
+      DB_PASSWORD_FILE: /run/secrets/db_access
+      SECRET: ${DIRECTUS_SECRET:?}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      TELEMETRY: "false"
+      PUBLIC_URL: ${CMS_PUBLIC_URL:-http://localhost:${CMS_PORT}}
+    secrets: [db_access]
+    volumes:
+      - uploads:/directus/uploads
+      - ./infrastructure/directus/extensions:/directus/extensions:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8055/server/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+  web:
+    profiles: [web]
+    build: .
+    restart: unless-stopped
+    depends_on:
+      cms:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT}:4321"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 4321
+      DIRECTUS_URL: http://cms:8055
+      DIRECTUS_TOKEN: ${DIRECTUS_TOKEN:?}
+      CACHE_SECONDS: ${CACHE_SECONDS}
+      SITE_URL: ${SITE_URL:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4321/').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 6s
+      retries: 5
+volumes:
+  database:
+  uploads:
+secrets:
+  db_access:
+    environment: DB_PASSWORD

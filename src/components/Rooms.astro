@@ -1,0 +1,202 @@
+---
+import type { Content } from "../lib/directus";
+import { facts, cover } from "../lib/rooms";
+import Media from "./Media.astro";
+import { tiles } from "../lib/illustrations";
+import { ArrowRight, Users, Maximize } from "@lucide/astro";
+interface Props {
+  data: Content;
+  home?: boolean;
+}
+const { data, home } = Astro.props;
+const { rooms, h } = data;
+const Heading = home ? "h2" : "h1";
+const rows = rooms.map(facts);
+const keys = Object.keys(rows[0] || {}) as (keyof ReturnType<typeof facts>)[];
+const compare = keys.filter((k) => rows.some((row) => row[k]));
+---
+
+<section id="salones" class="block halls">
+  <div class="wrap">
+    <div class="sectionTitle">
+      <div>
+        <Heading>{home ? h.rooms_title || "Salones" : "Salones"}</Heading>
+        <p>{h.rooms_description}</p>
+      </div>
+      {
+        home && (
+          <a class="textlink" href="/salones">
+            Ver salones <ArrowRight size={18} />
+          </a>
+        )
+      }
+    </div>
+    <div class="hall-grid">
+      {
+        rooms.map((room, i) => (
+          <a class="hall" href={"/salones/" + room.slug}>
+            <Media
+              data={data}
+              id={cover(data, room)}
+              tile={tiles[room.slug] ?? i}
+              alt={room.name}
+            />
+            <div class="hall-text">
+              <h3>
+                {room.name}
+                <span>
+                  <ArrowRight size={22} />
+                </span>
+              </h3>
+              <p>{room.short_description}</p>
+              <div class="metrics">
+                {rows[i]["Capacidad máxima"] && (
+                  <span>
+                    <Users size={18} />
+                    {rows[i]["Capacidad máxima"]}
+                  </span>
+                )}
+                {rows[i].Superficie && (
+                  <span>
+                    <Maximize size={18} />
+                    {rows[i].Superficie}
+                  </span>
+                )}
+              </div>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+    {
+      !home && rooms.length > 1 && compare.length > 0 && (
+        <div class="comparison">
+          <>
+            <h2>Compara los salones</h2>
+            <table>
+              <>
+                <thead>
+                  <tr>
+                    <th scope="col">Detalle</th>
+                    {rooms.map((r) => (
+                      <th scope="col">{r.name}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {compare.map((key) => (
+                    <tr>
+                      <th scope="row">{key}</th>
+                      {rows.map((row) => (
+                        <td>{row[key] || "—"}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </>
+            </table>
+          </>
+        </div>
+      )
+    }
+  </div>
+</section>
+<style>
+  .halls {
+    background: linear-gradient(145deg, #effbf8, #e8f8ff);
+  }
+  .sectionTitle {
+    margin-bottom: 28px;
+  }
+  .sectionTitle p {
+    margin-top: 10px;
+    color: var(--muted);
+  }
+  .hall :global(.visual.sheet) {
+    aspect-ratio: 1.55;
+  }
+  .hall-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(18px, 3vw, 42px);
+  }
+  .hall {
+    border-radius: 24px;
+    background: white;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .hall:hover {
+    transform: translateY(-3px);
+  }
+  .hall :global(.visual) {
+    border-radius: 0;
+    aspect-ratio: 1.8;
+  }
+  .hall-text {
+    padding: clamp(20px, 2.3vw, 32px);
+  }
+  h3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font: 900 clamp(24px, 2.3vw, 34px)/1.2 Nunito;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  h3 span {
+    display: grid;
+    place-items: center;
+    background: var(--sun);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+  }
+  .metrics,
+  .metrics span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    color: var(--pool);
+    font-weight: 700;
+  }
+  .metrics span {
+    margin-top: 16px;
+    margin-right: 12px;
+  }
+  .comparison {
+    margin-top: 48px;
+  }
+  table {
+    margin-top: 22px;
+    background: white;
+    width: 100%;
+    table-layout: fixed;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  td,
+  th {
+    text-align: left;
+    padding: 16px;
+    border-bottom: 1px solid #deeeec;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  thead {
+    background: var(--ink);
+    color: white;
+  }
+  @media (max-width: 760px) {
+    .hall-grid {
+      grid-template-columns: 1fr;
+    }
+    td,
+    th {
+      font-size: 14px;
+      padding: 12px 6px;
+    }
+  }
+</style>

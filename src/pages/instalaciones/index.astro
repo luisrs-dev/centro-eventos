@@ -1,0 +1,8 @@
+---
+import Catalog from "../../components/Catalog.astro";
+import { getContent } from "../../lib/directus";
+const data = await getContent().catch(() => null);
+if (!data) Astro.response.status = 503;
+---
+
+<Catalog kind="instalaciones" data={data} />

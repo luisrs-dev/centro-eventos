@@ -1,0 +1,207 @@
+---
+import { getContent } from "../lib/directus";
+import { previous } from "../lib/seo";
+import { whatsapp, safe } from "../lib/links";
+import Site from "../layouts/Site.astro";
+import Media from "../components/Media.astro";
+import Unavailable from "../components/Unavailable.astro";
+import { ArrowRight, MessageCircle, MapPin, Plus } from "@lucide/astro";
+const data = await getContent().catch(() => null);
+const parts = (Astro.params.path || "").split("/");
+const [key, slug] = parts;
+const page = data?.pages.find((p) => p.page_key === key);
+const posts =
+  key === "blog"
+    ? data?.articles
+    : key === "promociones"
+      ? data?.promotions
+      : undefined;
+const entry = posts?.find((p) => p.slug === slug);
+if (slug && page && posts && parts.length === 2) {
+  const next = previous(posts, slug);
+  if (next)
+    return Astro.redirect("/" + key + "/" + next + Astro.url.search, 301);
+}
+const missing = !page || parts.length > 2 || (!!slug && !entry);
+if (!data) Astro.response.status = 503;
+else if (missing) Astro.response.status = 404;
+const title = entry?.title || page?.title;
+const lead = entry
+  ? "excerpt" in entry
+    ? entry.excerpt
+    : entry.description
+  : page?.description;
+const description = entry?.seo_description || lead;
+const image = entry
+  ? "cover_image" in entry
+    ? entry.cover_image
+    : entry.image
+  : null;
+const body = entry
+  ? "content" in entry
+    ? entry.content
+    : null
+  : key === "politica-de-privacidad"
+    ? data?.site.privacy_policy
+    : posts?.length
+      ? null
+      : page?.content;
+const wa = whatsapp(data?.site.whatsapp || null, entry?.title || "un evento");
+const service =
+  entry &&
+  "related_service" in entry &&
+  data?.services.find((s) => s.id === entry.related_service);
+---
+
+{
+  !data || missing || !page ? (
+    <Unavailable missing={!!data} />
+  ) : (
+    <Site
+      data={data}
+      title={
+        entry?.seo_title ||
+        (!entry && page.seo_title) ||
+        title + " | " + data.site.business_name
+      }
+      description={(!entry && page.seo_description) || description}
+      image={entry?.og_image || image || page.og_image}
+      noindex={posts?.length === 0}
+    >
+      <section class="wrap block interior">
+        <nav class="crumb" aria-label="Ruta de navegación">
+          <a href="/">{data.site.business_name}</a> /{" "}
+          {entry ? (
+            <>
+              <a href={"/" + key}>{page.title}</a> / {title}
+            </>
+          ) : (
+            title
+          )}
+        </nav>
+        <div class="pagehead">
+          <div>
+            <>
+              <h1>{title}</h1>
+              <p class="intro">{lead}</p>
+            </>
+          </div>
+          {key === "nosotros" && (
+            <Media
+              data={data}
+              id={data.h.hero_image}
+              alt={data.media.get(data.h.hero_image)?.title}
+              large
+            />
+          )}
+          {image && <Media data={data} id={image} alt={title || ""} large />}
+        </div>
+        {entry && "author" in entry && (
+          <p>
+            {entry.author}{" "}
+            {entry.published_at &&
+              new Date(entry.published_at).toLocaleDateString("es-CL", {
+                timeZone: "America/Santiago",
+              })}
+          </p>
+        )}
+        {body && (
+          <div class="prose">
+            {body.split(/\n+/).map((line) => (
+              <p>{line}</p>
+            ))}
+          </div>
+        )}
+        {key === "galeria" && (
+          <div class="gallery">
+            {data.gallery.map((g) => (
+              <Media
+                data={data}
+                id={g.file}
+                poster={g.thumbnail}
+                tile={Number(g.category?.split("-")[1]) || 0}
+                alt={g.alt_text || g.title || ""}
+              />
+            ))}
+          </div>
+        )}
+        {key === "preguntas-frecuentes" && (
+          <div class="faq">
+            {data.faqs.map((f) => (
+              <details>
+                <summary>
+                  {f.question}
+                  <Plus />
+                </summary>
+                <p>{f.answer}</p>
+              </details>
+            ))}
+          </div>
+        )}
+        {key === "contacto" && (
+          <div class="location">
+            <MapPin />{" "}
+            <strong>
+              {[data.site.address, data.site.city, data.site.region]
+                .filter(Boolean)
+                .join(", ")}
+            </strong>
+            {safe(data.site.google_maps_url) && (
+              <a class="textlink" href={safe(data.site.google_maps_url)}>
+                Google Maps <ArrowRight />
+              </a>
+            )}
+          </div>
+        )}
+        {!entry && posts && (
+          <div class="cards">
+            {posts.map((post) => (
+              <article>
+                <a href={"/" + key + "/" + post.slug}>
+                  <Media
+                    data={data}
+                    id={"cover_image" in post ? post.cover_image : post.image}
+                  />
+                  <h3>
+                    {post.title}
+                    <ArrowRight />
+                  </h3>
+                </a>
+                <p>{"excerpt" in post ? post.excerpt : post.description}</p>
+              </article>
+            ))}
+          </div>
+        )}
+        {service && (
+          <a class="textlink" href={"/servicios/" + service.slug}>
+            {service.name}
+            <ArrowRight />
+          </a>
+        )}
+        <div class="actions">
+          {key === "politica-de-privacidad"
+            ? data.pages.some((p) => p.page_key === "contacto") && (
+                <a class="btn" href="/contacto">
+                  {data.h.contact_title}
+                </a>
+              )
+            : wa && (
+                <a class="btn" href={wa}>
+                  <MessageCircle size={20} />
+                  {(entry &&
+                    "call_to_action" in entry &&
+                    entry.call_to_action) ||
+                    data.site.quote_label}
+                </a>
+              )}
+          {key !== "politica-de-privacidad" && (
+            <a class="textlink" href="/instalaciones">
+              {data.h.facilities_cta_label}
+              <ArrowRight />
+            </a>
+          )}
+        </div>
+      </section>
+    </Site>
+  )
+}

@@ -1,0 +1,13 @@
+---
+import { previous } from "../../lib/seo";
+import Catalog from "../../components/Catalog.astro";
+import { getContent } from "../../lib/directus";
+const data = await getContent().catch(() => null);
+const next = data && previous(data.services, Astro.params.slug || "");
+if (next) return Astro.redirect("/servicios/" + next + Astro.url.search, 301);
+if (!data) Astro.response.status = 503;
+else if (!data.services.some((item) => item.slug === Astro.params.slug))
+  Astro.response.status = 404;
+---
+
+<Catalog kind="servicios" data={data} />

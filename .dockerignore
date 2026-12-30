@@ -1,0 +1,15 @@
+.env*
+.git
+.astro
+node_modules
+dist
+.local
+test-results
+*.code-workspace
+*.dump
+*.tar.gz
+*.pem
+*.key
+*.log
+backups
+playwright-report

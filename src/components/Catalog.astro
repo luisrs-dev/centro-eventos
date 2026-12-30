@@ -1,0 +1,166 @@
+---
+import { tiles } from "../lib/illustrations";
+import type { Content } from "../lib/directus";
+import Site from "../layouts/Site.astro";
+import Unavailable from "./Unavailable.astro";
+import Cards from "./Cards.astro";
+import Media from "./Media.astro";
+import { whatsapp } from "../lib/links";
+interface Props {
+  data: Content | null;
+  kind: "servicios" | "instalaciones";
+}
+const { kind, data } = Astro.props;
+const service = kind === "servicios";
+
+const list =
+  (service ? data?.services : data?.facilities.filter((f) => !f.is_room)) || [];
+const slug = Astro.params.slug;
+const item = list.find((i) => i.slug === slug);
+const page = data?.pages.find((p) => p.page_key === kind);
+const gallery =
+  data?.gallery.filter(
+    (g) => item && (service ? g.service_id : g.facility_id) === item.id,
+  ) || [];
+const questions =
+  data?.faqs.filter((f) => f.service_id === item?.id || !f.service_id) || [];
+const suggestions = list.filter((i) => i.id !== item?.id).slice(0, 3);
+const heading = data?.h[service ? "services_title" : "facilities_title"];
+const label = item?.name || heading;
+const related =
+  data?.[service ? "facilities" : "services"].filter((row) =>
+    data.links.some((l) =>
+      service
+        ? l.service_id === item?.id && l.facility_id === row.id
+        : l.facility_id === item?.id && l.service_id === row.id,
+    ),
+  ) || [];
+---
+
+{
+  !data || (slug && !item) ? (
+    <Unavailable missing={!!data} />
+  ) : (
+    <Site
+      data={data}
+      title={
+        item?.seo_title ||
+        (!item && page?.seo_title) ||
+        label + " | " + data.site.business_name
+      }
+      description={
+        item?.seo_description ||
+        item?.short_description ||
+        page?.seo_description ||
+        page?.description
+      }
+      image={item?.og_image || item?.hero_image || page?.og_image}
+      subject={label}
+    >
+      <section class="wrap block">
+        <nav class="crumb">
+          <a href="/">{data.site.business_name}</a> /{" "}
+          <a href={"/" + kind}>{heading}</a>
+          {item && " / " + item.name}
+        </nav>
+        {item ? (
+          <>
+            <div class="detail">
+              <div>
+                <h1>{item.name}</h1>
+                <p class="intro">{item.short_description}</p>
+                <p>{item.description}</p>
+                <p>{item.features || item.benefits}</p>
+                {item.confirmed_capacity && (
+                  <p>Capacidad para {item.confirmed_capacity} personas</p>
+                )}
+                {data.site.whatsapp && (
+                  <div class="actions">
+                    <a
+                      href={whatsapp(data.site.whatsapp, item.name)}
+                      class="btn"
+                    >
+                      {data.site.quote_label}
+                    </a>
+                    <a
+                      class="textlink"
+                      href={
+                        service
+                          ? "/disponibilidad?service=" + item.slug
+                          : "/disponibilidad"
+                      }
+                    >
+                      {data.h.hero_primary_cta_label}
+                    </a>
+                  </div>
+                )}
+              </div>
+              <Media
+                data={data}
+                id={item.hero_image}
+                tile={tiles[item.slug] ?? 0}
+                large
+              />
+            </div>
+            {gallery.length > 0 && (
+              <div class="gallery">
+                {gallery.map((g) => (
+                  <Media
+                    data={data}
+                    id={g.file}
+                    poster={g.thumbnail}
+                    alt={g.alt_text || g.title || ""}
+                    tile={Number(g.category?.split("-")[1]) || 0}
+                  />
+                ))}
+              </div>
+            )}
+            {related.length > 0 && (
+              <section class="block">
+                <h2>
+                  {service ? data.h.facilities_title : data.h.services_title}
+                </h2>
+                {service && (
+                  <p>
+                    Consulta qué espacios incluye la modalidad de arriendo que
+                    te interesa.
+                  </p>
+                )}
+                <Cards
+                  data={data}
+                  items={related}
+                  kind={service ? "instalaciones" : "servicios"}
+                />
+              </section>
+            )}
+            {service && questions.length > 0 && (
+              <section class="faq block">
+                <h2>{data.h.faqs_title}</h2>
+                {questions.map((q) => (
+                  <details>
+                    <summary>{q.question} +</summary>
+                    <p>{q.answer}</p>
+                  </details>
+                ))}
+              </section>
+            )}
+            {suggestions.length > 0 && (
+              <nav class="related">
+                <a href={"/" + kind}>{heading}</a>
+                {suggestions.map((s) => (
+                  <a href={"/" + kind + "/" + s.slug}>{s.name}</a>
+                ))}
+              </nav>
+            )}
+          </>
+        ) : (
+          <>
+            <h1>{heading}</h1>
+            <p class="intro">{page?.description}</p>
+            <Cards data={data} items={list} kind={kind} />
+          </>
+        )}
+      </section>
+    </Site>
+  )
+}

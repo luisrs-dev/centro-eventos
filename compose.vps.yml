@@ -1,0 +1,15 @@
+services:
+  setup:
+    profiles: [tools]
+    build:
+      context: .
+      target: build
+    user: node
+    command: ["node", "infrastructure/scripts/setup.mjs"]
+    environment:
+      SETUP_DIRECTUS_URL: http://cms:8055
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      EDITOR_EMAIL: ${EDITOR_EMAIL:?}
+      EDITOR_PASSWORD: ${EDITOR_PASSWORD:?}
+      DIRECTUS_TOKEN: ${DIRECTUS_TOKEN:?}

@@ -1,0 +1,53 @@
+---
+import { ArrowUpRight } from "@lucide/astro";
+import Media from "./Media.astro";
+import type { Content, Item } from "../lib/directus";
+import { whatsapp } from "../lib/links";
+interface Props {
+  data: Content;
+  items: Item[];
+  kind: "servicios" | "instalaciones";
+}
+const { data, items, kind } = Astro.props;
+import { tiles } from "../lib/illustrations";
+---
+
+<div class="cards">
+  {
+    items.map((item, i) => (
+      <article>
+        <a
+          href={
+            "/" +
+            (kind === "instalaciones" &&
+            data.rooms.some((r) => r.id === item.id)
+              ? "salones"
+              : kind) +
+            "/" +
+            item.slug
+          }
+        >
+          <>
+            <Media
+              data={data}
+              id={item.hero_image}
+              tile={tiles[item.slug] ?? i}
+            />
+            <h3>
+              <>
+                <span>{item.name}</span>
+                <ArrowUpRight size={22} />
+              </>
+            </h3>
+          </>
+        </a>
+        <p>{item.short_description}</p>
+        {data.site.whatsapp && (
+          <a class="textlink" href={whatsapp(data.site.whatsapp, item.name)}>
+            {data.site.quote_label}
+          </a>
+        )}
+      </article>
+    ))
+  }
+</div>

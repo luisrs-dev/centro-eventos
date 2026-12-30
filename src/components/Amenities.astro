@@ -1,0 +1,156 @@
+---
+import type { Content } from "../lib/directus";
+import {
+  WavesHorizontal,
+  Trees,
+  House,
+  Building,
+  Flame,
+  Goal,
+  Castle,
+  CarFront,
+  Armchair,
+  PartyPopper,
+  LockKeyhole,
+  Clock,
+  ShowerHead,
+  ArrowRight,
+  CircleCheck,
+  TentTree,
+  Volleyball,
+  Heater,
+} from "@lucide/astro";
+interface Props {
+  data: Content;
+}
+const { data } = Astro.props;
+const { h, amenities } = data;
+const icons = new Map<string, typeof WavesHorizontal>([
+  ["pool", WavesHorizontal],
+  ["trees", Trees],
+  ["house", House],
+  ["building", Building],
+  ["grill", Flame],
+  ["court", Goal],
+  ["castle", Castle],
+  ["parking", CarFront],
+  ["chair", Armchair],
+  ["party", PartyPopper],
+  ["lock", LockKeyhole],
+  ["clock", Clock],
+  ["shelter", TentTree],
+  ["locker", ShowerHead],
+  ["jump", Volleyball],
+  ["oven", Heater],
+]);
+---
+
+<section
+  id="instalaciones"
+  class="wrap block"
+  aria-labelledby="amenities-heading"
+>
+  <div id="comodidades">
+    <div class="heading">
+      <h2 id="amenities-heading">{h.amenities_title}</h2>
+      {h.amenities_description && <p>{h.amenities_description}</p>}
+    </div>
+    <ul>
+      {
+        amenities.map(({ icon, title, description }) => {
+          const Icon = icons.get(icon || "") ?? CircleCheck;
+          return (
+            <li>
+              <Icon aria-hidden="true" size={44} stroke-width={1.7} />
+              <h3>{title}</h3>
+              {description && <p>{description}</p>}
+            </li>
+          );
+        })
+      }
+    </ul>
+    {
+      data.facilities.some((f) => !f.is_room) && h.facilities_cta_label && (
+        <a class="textlink" href="/instalaciones">
+          {h.facilities_cta_label}
+          <ArrowRight size={18} aria-hidden="true" />
+        </a>
+      )
+    }
+  </div>
+</section>
+<style>
+  section {
+    text-align: center;
+  }
+  .heading {
+    max-width: 810px;
+    margin-inline: auto;
+  }
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  .heading p {
+    margin: 14px auto 0;
+    max-width: 730px;
+    font-size: clamp(1rem, 1.4vw, 1.15rem);
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 34px 16px;
+    margin-block: clamp(36px, 4vw, 60px) 0;
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-wrap: anywhere;
+  }
+  li :global(svg) {
+    color: var(--leaf);
+    margin-bottom: 14px;
+  }
+  li:nth-child(3n + 1) :global(svg) {
+    color: var(--pool);
+  }
+  h3 {
+    font: 900 clamp(1rem, 1.45vw, 1.22rem)/1.23 Nunito;
+    color: var(--ink);
+  }
+  li p {
+    margin-top: 7px;
+    max-width: 27ch;
+    font-size: clamp(0.9rem, 1.15vw, 1rem);
+    line-height: 1.45;
+  }
+  a.textlink {
+    display: inline-flex;
+    margin-top: 40px;
+  }
+  @media (min-width: 761px) {
+    ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 44px 28px;
+    }
+  }
+  @media (min-width: 1100px) {
+    ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      row-gap: 50px;
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    li :global(svg) {
+      transition: transform 0.2s ease;
+    }
+    li:hover :global(svg) {
+      transform: translateY(-4px);
+    }
+  }
+</style>

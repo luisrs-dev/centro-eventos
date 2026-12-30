@@ -1,0 +1,232 @@
+---
+import HeroVideo from "../components/HeroVideo.astro";
+import { heroMedia } from "../lib/hero";
+import Amenities from "../components/Amenities.astro";
+import Opinions from "../components/Opinions.astro";
+import Rooms from "../components/Rooms.astro";
+import Site from "../layouts/Site.astro";
+import Unavailable from "../components/Unavailable.astro";
+import Cards from "../components/Cards.astro";
+import Media from "../components/Media.astro";
+import { getContent } from "../lib/directus";
+import { safe, whatsapp } from "../lib/links";
+import {
+  CalendarDays,
+  ArrowRight,
+  MapPin,
+  Trees,
+  WavesHorizontal,
+  House,
+  Car,
+  Sun,
+  Plus,
+} from "@lucide/astro";
+const data = await getContent().catch(() => null);
+if (!data) Astro.response.status = 503;
+const h = data?.h || {};
+const wa = whatsapp(data?.site.whatsapp || null, "disponibilidad");
+const link = (url: string) =>
+  url === "whatsapp"
+    ? wa
+    : url === "/#instalaciones" &&
+        !(h.amenities_enabled && data?.amenities.length)
+      ? ""
+      : safe(url);
+const words = (h.hero_title || "").split(" ");
+const icons = { trees: Trees, waves: WavesHorizontal, house: House, car: Car };
+const {
+  video,
+  cover: hero,
+  poster,
+  mobile,
+} = heroMedia(h, data?.media ?? new Map());
+const art =
+  !video &&
+  hero &&
+  data?.media.get(hero)?.title === "Ilustración referencial CDR portada";
+---
+
+{
+  !data ? (
+    <Unavailable />
+  ) : (
+    <Site data={data}>
+      {h.hero_enabled ? (
+        <section class:list={["hero", { art }]}>
+          <Media
+            data={data}
+            id={hero}
+            mobile={mobile}
+            large
+            alt={art ? "" : (hero && data.media.get(hero)?.title) || ""}
+          />
+          {video && <HeroVideo id={video} poster={poster} />}
+          <div class="wrap">
+            <div class="copy">
+              {h.hero_eyebrow && (
+                <p class="eyebrow">
+                  <MapPin size={18} stroke-width={2.6} />
+                  {h.hero_eyebrow}
+                </p>
+              )}
+              <h1>
+                {words.slice(0, -2).join(" ")}{" "}
+                <em>{words.slice(-2).join(" ")}</em>
+              </h1>
+              <p class="intro">{h.hero_description}</p>
+              <div class="actions">
+                {link(h.hero_primary_cta_url) && h.hero_primary_cta_label && (
+                  <a href={link(h.hero_primary_cta_url)} class="btn">
+                    <CalendarDays size={20} />
+                    {h.hero_primary_cta_label}
+                  </a>
+                )}
+                {link(h.hero_secondary_cta_url) &&
+                  h.hero_secondary_cta_label && (
+                    <a
+                      href={link(h.hero_secondary_cta_url)}
+                      class="btn outline"
+                    >
+                      {h.hero_secondary_cta_label}
+                      <ArrowRight size={19} />
+                    </a>
+                  )}
+              </div>
+            </div>
+          </div>
+          <svg
+            class="wave"
+            viewBox="0 0 1440 50"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path fill="white" d="M0 14 Q360 64 720 26 T1440 19V51H0Z" />
+          </svg>
+        </section>
+      ) : (
+        <h1 class="wrap">{data.site.business_name}</h1>
+      )}
+      {h.highlights_enabled && data.highlights.length > 0 && (
+        <section class="wrap stats" aria-label={h.highlights_title}>
+          {data.highlights.map((x) => {
+            const Icon = icons[x.icon as keyof typeof icons] || Sun;
+            return (
+              <div>
+                <i>
+                  <Icon size={30} stroke-width={1.8} />
+                </i>
+                <span>
+                  <strong>{x.title}</strong>
+                  {x.subtitle}
+                </span>
+              </div>
+            );
+          })}
+        </section>
+      )}
+      {h.introduction_enabled && (
+        <section class="wrap block">
+          <h2>{h.introduction_title}</h2>
+          <p>{h.introduction_description}</p>
+          <Media data={data} id={h.introduction_image} />
+        </section>
+      )}
+      {h.services_enabled && data.services.length > 0 && (
+        <section class="catalog block" id="servicios">
+          <div class="wrap">
+            <div class="sectionTitle">
+              <div>
+                <h2>{h.services_title}</h2>
+                {h.services_description && <p>{h.services_description}</p>}
+              </div>
+              <a class="textlink" href="/servicios">
+                {h.services_cta_label}
+                <ArrowRight size={19} />
+              </a>
+            </div>
+            <Cards
+              data={data}
+              items={[...data.services]
+                .sort((a, b) => Number(b.featured) - Number(a.featured))
+                .slice(0, 4)}
+              kind="servicios"
+            />
+          </div>
+        </section>
+      )}
+      {h.rooms_enabled && data.rooms.length > 0 && <Rooms data={data} home />}
+      {h.amenities_enabled && data.amenities.length > 0 && (
+        <Amenities data={data} />
+      )}
+      {h.availability_enabled && (
+        <section class="invite" id="disponibilidad">
+          <div class="wrap">
+            <div>
+              <h2>{h.availability_title}</h2>
+              <p>{h.availability_description}</p>
+            </div>
+            {h.availability_image && (
+              <Media data={data} id={h.availability_image} />
+            )}
+            {h.availability_cta_label && (
+              <a class="btn" href="/disponibilidad">
+                <CalendarDays size={20} />
+                {h.availability_cta_label}
+              </a>
+            )}
+          </div>
+        </section>
+      )}
+      {h.gallery_enabled && data.gallery.length > 0 && (
+        <section id="galeria" class="wrap block">
+          <h2>{h.gallery_title}</h2>
+          <p>{h.gallery_description}</p>
+          <div class="gallery">
+            {data.gallery.map((g) => (
+              <Media
+                data={data}
+                id={g.file}
+                poster={g.thumbnail}
+                tile={Number(g.category?.split("-")[1]) || 0}
+                alt={g.alt_text || g.title || ""}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+      {h.promotions_enabled && data.promotions.length > 0 && (
+        <section class="wrap block">
+          <h2>{h.promotions_title}</h2>
+          <p>{h.promotions_description}</p>
+          {data.promotions.map((p) => (
+            <article>
+              <Media data={data} id={p.image} />
+              <h3>
+                <a href={"/promociones/" + p.slug}>{p.title}</a>
+              </h3>
+              <p>{p.description}</p>
+            </article>
+          ))}
+        </section>
+      )}
+      {h.testimonials_enabled && data.quotes.length > 0 && (
+        <Opinions data={data} />
+      )}
+      {h.faqs_enabled && data.faqs.length > 0 && (
+        <section class="wrap block faq">
+          <h2>{h.faqs_title}</h2>
+          <p>{h.faqs_description}</p>
+          {data.faqs.map((q) => (
+            <details>
+              <summary>
+                {q.question}
+                <Plus />
+              </summary>
+              <p>{q.answer}</p>
+            </details>
+          ))}
+        </section>
+      )}
+    </Site>
+  )
+}

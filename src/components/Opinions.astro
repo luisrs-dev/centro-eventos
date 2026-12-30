@@ -1,0 +1,189 @@
+---
+import type { Content } from "../lib/directus";
+import { ChevronLeft, ChevronRight } from "@lucide/astro";
+interface Props {
+  data: Content;
+}
+const { h, quotes } = Astro.props.data;
+---
+
+<section class="wrap block" id="opiniones" aria-labelledby="opiniones-titulo">
+  <h2 id="opiniones-titulo">
+    {h.testimonials_title || "Opiniones de nuestros visitantes"}
+  </h2>
+  {h.testimonials_description && <p>{h.testimonials_description}</p>}
+  <div class="slider">
+    <button hidden aria-label="Opinión anterior"><ChevronLeft /></button>
+    <ul tabindex="0" aria-label="Opiniones">
+      {
+        quotes.map((q) => (
+          <li>
+            <figure>
+              <blockquote>{q.content}</blockquote>
+              {q.author_name && <figcaption>{q.author_name}</figcaption>}
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+    <button hidden aria-label="Opinión siguiente"><ChevronRight /></button>
+  </div>
+  <div class="dots"></div>
+</section>
+<script>
+  const section = document.querySelector("#opiniones");
+  if (section) {
+    const list = section.querySelector("ul")!;
+    const [prev, next] =
+      section.querySelectorAll<HTMLButtonElement>(".slider button");
+    const dots = section.querySelector(".dots")!;
+    let index = 0,
+      step = 1,
+      count = 0;
+    function go(i: number) {
+      list.scrollTo({
+        left: ((i + count) % count) * step,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    }
+    function update() {
+      index = Math.round(list.scrollLeft / step);
+      Array.from(dots.children).forEach((node, i) =>
+        node.setAttribute("aria-current", String(index === i)),
+      );
+    }
+    function size() {
+      step = list.querySelector("li")!.getBoundingClientRect().width || 1;
+      const positions =
+        1 + Math.round((list.scrollWidth - list.clientWidth) / step);
+      if (count !== positions) {
+        count = positions;
+        prev.hidden = next.hidden = count < 2;
+        dots.replaceChildren();
+        if (count > 1)
+          for (let i = 0; i < count; i++) {
+            const button = document.createElement("button");
+            button.setAttribute("aria-label", "Ir a la opinión " + (i + 1));
+            button.onclick = () => go(i);
+            dots.append(button);
+          }
+      }
+      update();
+    }
+    prev.onclick = () => go(index - 1);
+    next.onclick = () => go(index + 1);
+    list.addEventListener("scroll", update);
+    new ResizeObserver(size).observe(list);
+    size();
+  }
+</script>
+<style>
+  section {
+    text-align: center;
+  }
+  p {
+    margin-top: 10px;
+  }
+  .slider {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 32px;
+  }
+  ul {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    flex: 1;
+    min-width: 0;
+    scrollbar-width: thin;
+  }
+  .slider:has(button:not([hidden])) ul {
+    scrollbar-width: none;
+  }
+  li {
+    flex: 0 0 50%;
+    min-width: 0;
+    scroll-snap-align: start;
+    padding: 0 12px;
+    overflow-wrap: anywhere;
+  }
+  li:only-child {
+    flex-basis: 100%;
+    max-width: 690px;
+    margin: auto;
+  }
+  blockquote {
+    background: #dcf5fa;
+    color: var(--ink);
+    font-size: clamp(16px, 1.35vw, 20px);
+    line-height: 1.6;
+    padding: 28px;
+    border-radius: 22px;
+    position: relative;
+    white-space: pre-line;
+  }
+  blockquote:after {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: calc(50% - 12px);
+    border: 12px solid transparent;
+    border-top-color: #dcf5fa;
+    border-bottom: 0;
+  }
+  figcaption {
+    margin-top: 22px;
+    color: var(--leaf);
+    font-weight: 800;
+  }
+  .slider button {
+    cursor: pointer;
+    color: var(--ink);
+    padding: 10px;
+    background: var(--sun);
+    border-radius: 50%;
+  }
+  .dots {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .dots :global(button) {
+    width: 30px;
+    height: 38px;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+  .dots :global(button:before) {
+    content: "";
+    display: block;
+    margin: auto;
+    width: 9px;
+    height: 9px;
+    background: #86b7bd;
+    border-radius: 9px;
+  }
+  .dots :global(button[aria-current="true"]:before) {
+    width: 22px;
+    background: var(--pool);
+  }
+  @media (max-width: 760px) {
+    li {
+      flex-basis: 100%;
+      padding: 0 3px;
+    }
+    .slider {
+      gap: 4px;
+    }
+    .slider button {
+      background: none;
+      padding: 4px;
+    }
+    blockquote {
+      padding: 18px 14px;
+    }
+  }
+</style>
