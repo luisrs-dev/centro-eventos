@@ -6,7 +6,7 @@ El repositorio es [centro-eventos](https://github.com/luisrs-dev/centro-eventos)
 
 En el Mac usa Node según .nvmrc, pnpm y la misma llave SSH que utilizas en el VPS. Instala las dependencias con `pnpm install --frozen-lockfile`. Si no existe .env.vps, copia .env.vps.example ahí y ajusta VPS_HOST al alias de SSH. Mantén VPS_DIR en la subcarpeta exclusiva. Nunca subas llaves, respaldos, .env ni .env.vps.
 
-El servidor requiere Docker Compose, Bash, OpenSSL, tar, ss y flock. Revisa los recursos disponibles y la escritura en /home/repositories. Ejecuta `pnpm init:vps` una sola vez. Crea un .env exclusivo con acceso restringido y credenciales aleatorias. Las direcciones .invalid son identificadores para la prueba. Antes del primer despliegue se pueden cambiar en el servidor. Después administra las cuentas en Directus y sincroniza las credenciales de configuración del servidor. El archivo .env no se reemplaza al desplegar.
+El servidor requiere Docker Compose, Bash, OpenSSL, tar, ss y flock. Revisa los recursos disponibles y la escritura en /home/repositories. Ejecuta `pnpm init:vps` una sola vez. Crea un .env exclusivo con acceso restringido y credenciales aleatorias. Las direcciones @example.com son identificadores para la prueba. Antes del primer despliegue se pueden cambiar en el servidor. Después administra las cuentas en Directus y sincroniza las credenciales de configuración del servidor. El archivo .env no se reemplaza al desplegar.
 
 ## Flujo habitual
 

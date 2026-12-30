@@ -19,9 +19,9 @@ cat > .env <<VARS
 DB_PASSWORD=$(openssl rand -hex 32)
 DIRECTUS_SECRET=$(openssl rand -hex 32)
 DIRECTUS_TOKEN=$(openssl rand -hex 32)
-ADMIN_EMAIL=admin@centro-eventos.invalid
+ADMIN_EMAIL=admin@example.com
 ADMIN_PASSWORD=$(openssl rand -hex 32)
-EDITOR_EMAIL=editor@centro-eventos.invalid
+EDITOR_EMAIL=editor@example.com
 EDITOR_PASSWORD=$(openssl rand -hex 32)
 WEB_PORT=19434
 CMS_PORT=19435
