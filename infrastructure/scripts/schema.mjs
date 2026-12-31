@@ -6,7 +6,7 @@ export const definitions = {
   site_settings:
     "business_name logo favicon description phone whatsapp email address city region country timezone google_maps_url instagram_url facebook_url default_seo_title default_seo_description default_og_image business_hours booking_notice privacy_policy alternate_logo footer_text quote_label",
   home_page:
-    "hero_enabled hero_eyebrow hero_title hero_description hero_image hero_mobile_image hero_video hero_video_poster hero_primary_cta_label hero_primary_cta_url hero_secondary_cta_label hero_secondary_cta_url introduction_enabled introduction_title introduction_description introduction_image services_enabled services_title services_description services_cta_label rooms_enabled rooms_title rooms_description facilities_enabled facilities_title facilities_description facilities_cta_label amenities_enabled amenities_title amenities_description highlights_enabled highlights_title availability_enabled availability_title availability_description availability_image availability_cta_label gallery_enabled gallery_title gallery_description gallery_cta_label promotions_enabled promotions_title promotions_description testimonials_enabled testimonials_title testimonials_description faqs_enabled faqs_title faqs_description contact_enabled contact_title contact_description contact_cta_label seo_title seo_description og_title og_description og_image seed_version",
+    "boutique_title boutique_description boutique_intro boutique_cta boutique_secondary boutique_experiences boutique_rooms boutique_facilities boutique_question boutique_park_image boutique_pool_image boutique_event_image hero_enabled hero_eyebrow hero_title hero_description hero_image hero_mobile_image hero_video hero_video_poster hero_primary_cta_label hero_primary_cta_url hero_secondary_cta_label hero_secondary_cta_url introduction_enabled introduction_title introduction_description introduction_image services_enabled services_title services_description services_cta_label rooms_enabled rooms_title rooms_description facilities_enabled facilities_title facilities_description facilities_cta_label amenities_enabled amenities_title amenities_description highlights_enabled highlights_title availability_enabled availability_title availability_description availability_image availability_cta_label gallery_enabled gallery_title gallery_description gallery_cta_label promotions_enabled promotions_title promotions_description testimonials_enabled testimonials_title testimonials_description faqs_enabled faqs_title faqs_description contact_enabled contact_title contact_description contact_cta_label seo_title seo_description og_title og_description og_image seed_version",
   services:
     "name slug slug_history short_description description hero_image benefits featured seasonal seo_title seo_description og_image",
   facilities:
@@ -40,6 +40,7 @@ export const names = {
   service_facilities: "Instalaciones por servicio",
 };
 const groups = {
+  boutique: "Portada alternativa · Home 2",
   hero: "Portada",
   rooms: "Salones",
   introduction: "Presentación",
@@ -56,6 +57,16 @@ const groups = {
   seo: "SEO y redes",
 };
 const labels = {
+  intro: "Presentación del complejo",
+  cta: "Acción principal",
+  secondary: "Acción secundaria",
+  experiences: "Título de experiencias",
+  rooms: "Título de salones",
+  facilities: "Título de instalaciones",
+  question: "Invitación a cotizar",
+  park_image: "Vista del recinto",
+  pool_image: "Foto de piscinas",
+  event_image: "Foto de actividades",
   is_room: "Mostrar en Salones",
   length_m: "Largo (m)",
   width_m: "Ancho (m)",

@@ -29,3 +29,7 @@ La versión 4.2 distingue salones mediante facilities.is_room y conserva los ide
 La versión 4.3 incorpora amenities para ordenar y publicar comodidades con un título y un icono de una lista cerrada. Los campos amenities_enabled, amenities_title y amenities_description en home_page controlan el bloque. Las opiniones usan la colección testimonials existente y no se importan de capturas de referencia.
 
 La versión 4.4 añade description a amenities y amplía el selector de iconos. El campo visible equivale a mostrar en portada y se combina con status y sort. La migración reúne quinchos y parrillas y conserva el registro independiente de quinchos como borrador. El registro de versión de home_page evita repetir la carga tras las ediciones administrativas. Las fichas de facilities y el calendario mantienen sus datos.
+
+### Versión 4.5
+
+Los campos boutique_* de home_page alimentan /home-2. La colección privada inquiries guarda contacto, consentimiento y preferencias. La extensión cdr-inquiries permite al servidor web registrar una consulta con referencia única. Los reintentos con la misma referencia conservan la primera solicitud. La administración revisa el estado en Directus. No se escriben reservas.

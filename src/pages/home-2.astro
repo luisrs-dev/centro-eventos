@@ -1,0 +1,11 @@
+---
+import { getContent } from "../lib/directus";
+import Unavailable from "../components/Unavailable.astro";
+import Boutique from "../features/boutique/Boutique.astro";
+Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex");
+const data = await getContent().catch(() => null);
+if (!data) Astro.response.status = 503;
+---
+
+{data ? <Boutique data={data} /> : <Unavailable />}

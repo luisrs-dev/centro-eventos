@@ -110,6 +110,9 @@ const sections = [
   "contact",
 ];
 const homeFields = [
+  ..."boutique_title boutique_description boutique_intro boutique_cta boutique_secondary boutique_experiences boutique_rooms boutique_facilities boutique_question boutique_park_image boutique_pool_image boutique_event_image".split(
+    " ",
+  ),
   ...sections.flatMap((s) => [
     s + "_title",
     s + "_enabled",

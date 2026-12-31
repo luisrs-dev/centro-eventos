@@ -20,9 +20,15 @@ importers:
       '@fontsource-variable/dm-sans':
         specifier: 6.0.1
         version: 6.0.1
+      '@fontsource-variable/manrope':
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource-variable/nunito':
         specifier: 6.0.1
         version: 6.0.1
+      '@fontsource-variable/playfair-display':
+        specifier: 6.0.2
+        version: 6.0.2
       '@lucide/astro':
         specifier: 1.96.0
         version: 1.96.0(astro@7.5.3(@types/node@24.19.5)(@typescript-eslint/types@8.78.0)(jiti@2.7.0)(yaml@2.9.1))
@@ -394,8 +400,14 @@ packages:
   '@fontsource-variable/dm-sans@6.0.1':
     resolution: {integrity: sha512-NXYgAz6Vo5EysD6x3RMBwYd8tjtoy5ZYGzZmwVUaeZibDHbkgduquIQnaba653dzoCbQdXCURIGOHoBZUCpMDA==}
 
+  '@fontsource-variable/manrope@6.0.0':
+    resolution: {integrity: sha512-O4giCPekPifcPoOHtKctNVySRelMBhV90JWQr5hWvU/nwRndJ2vl18owMAxeGh4mn2FY2L4+nEyBKLt2wxm9nQ==}
+
   '@fontsource-variable/nunito@6.0.1':
     resolution: {integrity: sha512-F6mASrzArPyGJWAeMdOsan5cLml6bpAsDKNBCK8MwHkbB9B1f4xfJRLDh4DRL1QDTxSU1tplFIFa3bYIpcvYpg==}
+
+  '@fontsource-variable/playfair-display@6.0.2':
+    resolution: {integrity: sha512-zNGGhSzSktRxLHh4+wJi552xtaBD9sFJaRXpEa6mpOyOvgqKC2D5veXooV2m1glwkfzxtDcfuoY3HlVgmz1mLw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2913,7 +2925,11 @@ snapshots:
 
   '@fontsource-variable/dm-sans@6.0.1': {}
 
+  '@fontsource-variable/manrope@6.0.0': {}
+
   '@fontsource-variable/nunito@6.0.1': {}
+
+  '@fontsource-variable/playfair-display@6.0.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

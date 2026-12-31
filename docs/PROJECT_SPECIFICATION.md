@@ -1759,3 +1759,7 @@ Después de cada fase:
 - Explica las decisiones técnicas relevantes.
 - Indica cómo ejecutar y verificar localmente.
 - Identifica problemas pendientes.
+
+### Variante de evaluación
+
+La ruta /home-2 permite comparar el diseño editorial con /home durante la mantención. Su asistente de tres pasos recibe solicitudes pendientes sin precios ni bloqueos. La selección de la portada definitiva queda para revisión con el cliente.

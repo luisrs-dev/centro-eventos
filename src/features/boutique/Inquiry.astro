@@ -1,0 +1,242 @@
+---
+import type { Content } from "../../lib/directus";
+import { localDate, move, grid } from "../availability/dates";
+import {
+  CalendarDays,
+  UsersRound,
+  Sparkles,
+  ArrowRight,
+  X,
+} from "@lucide/astro";
+interface Props {
+  data: Content;
+}
+const { data } = Astro.props;
+const min = localDate();
+const max = grid(move(min.slice(0, 7), 18)).dates.at(-1);
+---
+
+<form id="buscar" class="finder frame" action="/disponibilidad">
+  <label
+    ><span><Sparkles size={19} /> Tipo de evento</span><select
+      name="service"
+      required
+      ><option value="">Elige un evento</option>{
+        data.services.map((s) => <option value={s.slug}>{s.name}</option>)
+      }</select
+    ></label
+  >
+  <label
+    ><span><CalendarDays size={19} /> Fecha estimada</span><input
+      type="date"
+      name="date"
+      min={min}
+      max={max}
+    /></label
+  >
+  <label
+    ><span><UsersRound size={19} /> Invitados</span><input
+      type="number"
+      name="guests"
+      placeholder="¿Cuántos son?"
+      min="1"
+      max="99999"
+    /></label
+  >
+  <button class="btn" type="submit"
+    >Consultar disponibilidad <ArrowRight size={19} /></button
+  >
+</form>
+<dialog
+  id="solicitud"
+  aria-labelledby="paso"
+  data-phone={data.site.whatsapp?.replace(/\D/g, "")}
+>
+  <button aria-label="Cerrar" class="close" type="button"><X /></button>
+  <form id="asistente" method="dialog">
+    <p class="kicker" id="avance">Tu cotización</p><h2 id="paso">
+      Cuéntanos qué celebras
+    </h2>
+    <fieldset>
+      <label
+        >Tipo de evento<select name="service" required
+          ><option value="">Selecciona una opción</option>{
+            data.services.map((s) => <option value={s.slug}>{s.name}</option>)
+          }</select
+        ></label
+      >
+    </fieldset>
+    <fieldset hidden disabled>
+      <label
+        >Fecha estimada (opcional)<input
+          type="date"
+          name="date"
+          min={min}
+          max={max}
+        /></label
+      >
+      <p id="availability" role="status"></p>
+      <label
+        >Cantidad de invitados<input
+          type="number"
+          name="guests"
+          required
+          min="1"
+          max="99999"
+          inputmode="numeric"
+        /></label
+      >
+      <label
+        >Espacio de interés<select name="space"
+          ><option value="">Quiero orientación</option>{
+            data.facilities.map((f) => <option value={f.slug}>{f.name}</option>)
+          }</select
+        ></label
+      >
+      <small
+        >La disponibilidad es general y está sujeta a confirmación del equipo.</small
+      >
+    </fieldset>
+    <fieldset hidden disabled>
+      <label
+        >Nombre y apellido<input
+          name="name"
+          required
+          minlength="2"
+          maxlength="100"
+          autocomplete="name"
+        /></label
+      >
+      <label
+        >Teléfono<input
+          name="phone"
+          type="tel"
+          required
+          maxlength="24"
+          autocomplete="tel"
+          placeholder="+56 9 1234 5678"
+        /></label
+      >
+      <label
+        >Correo electrónico (opcional)<input
+          type="email"
+          name="email"
+          maxlength="200"
+          autocomplete="email"
+        /></label
+      >
+      <label
+        >Comentarios (opcional)<textarea
+          rows="2"
+          name="comments"
+          maxlength="1200"
+          placeholder="Evita incluir datos de menores."></textarea></label
+      >
+      <input
+        type="text"
+        hidden
+        name="website"
+        tabindex="-1"
+        autocomplete="off"
+      />
+      <label class="agree"
+        ><input type="checkbox" name="consent" required />
+        <span
+          >Autorizo el uso de mis datos para responder esta solicitud según la <a
+            href="/politica-de-privacidad"
+            target="_blank">política de privacidad</a
+          >.</span
+        ></label
+      >
+    </fieldset>
+    <p id="error" role="alert"></p>
+    <div class="row">
+      <button type="button" id="back" class="link">Atrás</button><button
+        type="submit"
+        class="btn">Continuar</button
+      >
+    </div>
+  </form>
+  <section hidden id="success">
+    <p class="kicker">Solicitud recibida</p><h2>¡Gracias por escribirnos!</h2><p
+    >
+      Te contactaremos para preparar tu cotización. Tu fecha aún no está
+      reservada.
+    </p><p id="reference"></p><a class="btn">Continuar por WhatsApp</a>
+  </section>
+</dialog>
+<script src="./inquiry-client.ts"></script>
+<style>
+  dialog {
+    width: min(92vw, 520px);
+    background: var(--paper);
+    color: var(--forest);
+    border: none;
+    border-radius: 8px;
+    padding: clamp(24px, 4vw, 44px);
+    max-height: 90dvh;
+  }
+  dialog::backdrop {
+    background: #081f1bc4;
+  }
+  .close {
+    position: absolute;
+    right: 18px;
+    top: 18px;
+    padding: 5px;
+  }
+  h2 {
+    font-size: clamp(30px, 4vw, 40px);
+  }
+  fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  fieldset label {
+    display: block;
+    font-weight: 700;
+    font-size: 14px;
+    margin: 10px 0;
+  }
+  fieldset :is(input:not([type="checkbox"]), textarea, select) {
+    display: block;
+    width: 100%;
+    margin-top: 5px;
+    border: 1px solid #a9b8af;
+    background: white;
+    border-radius: 4px;
+    padding: 10px;
+    font-size: 16px;
+  }
+  fieldset .agree {
+    display: flex;
+    gap: 8px;
+    align-items: start;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .agree a {
+    text-decoration: underline;
+  }
+  #availability,
+  small {
+    font-size: 13px;
+  }
+  #error {
+    color: #9a3523;
+    font-size: 14px;
+  }
+  #reference {
+    overflow-wrap: anywhere;
+    margin: 18px 0;
+    font-size: 14px;
+  }
+  .row {
+    margin-top: 22px;
+  }
+  button:disabled {
+    opacity: 0.6;
+  }
+</style>

@@ -13,6 +13,7 @@ interface Props {
 }
 const { kind, data } = Astro.props;
 const service = kind === "servicios";
+const alternative = service && Astro.url.searchParams.get("vista") === "2";
 
 const list =
   (service ? data?.services : data?.facilities.filter((f) => !f.is_room)) || [];
@@ -60,8 +61,10 @@ const related =
     >
       <section class="wrap block">
         <nav class="crumb">
-          <a href={homePath}>{data.site.business_name}</a> /{" "}
-          <a href={"/" + kind}>{heading}</a>
+          <a href={alternative ? "/home-2" : homePath}>
+            {data.site.business_name}
+          </a>{" "}
+          / <a href={"/" + kind}>{heading}</a>
           {item && " / " + item.name}
         </nav>
         {item ? (
@@ -78,10 +81,18 @@ const related =
                 {data.site.whatsapp && (
                   <div class="actions">
                     <a
-                      href={whatsapp(data.site.whatsapp, item.name)}
+                      href={
+                        alternative
+                          ? "/home-2?service=" +
+                            encodeURIComponent(item.slug) +
+                            "#buscar"
+                          : whatsapp(data.site.whatsapp, item.name)
+                      }
                       class="btn"
                     >
-                      {data.site.quote_label}
+                      {alternative
+                        ? "Cotizar este evento"
+                        : data.site.quote_label}
                     </a>
                     <a
                       class="textlink"

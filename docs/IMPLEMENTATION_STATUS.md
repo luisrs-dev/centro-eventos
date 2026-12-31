@@ -92,3 +92,7 @@ Se respaldaron los datos y se habilitó admin.complejodonroberto.cl con certific
 ### 31 de diciembre de 2026 · Mantención temporal
 
 La raíz presenta un aviso sin menú, independiente del CMS. La revisión se hace desde /home. El logo y los enlaces internos de inicio siguen la modalidad configurada. Se conservaron el calendario, los salones y la administración. Se validaron vistas de escritorio y móvil, lint, tipos, compilación, pruebas unitarias y once recorridos locales de integración.
+
+## Comparación de portadas
+
+Se conserva la mantención en la raíz. La propuesta /home-2 tiene estilos independientes, video con pausa, cotización en tres pasos y envío voluntario a WhatsApp tras guardar. Queda fuera del sitemap y pide no indexación. Los eventos de conversión requieren analyticsConsent y gtag. Faltan fotos específicas de los salones y montajes de eventos.

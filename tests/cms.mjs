@@ -64,3 +64,9 @@ for (const client of [api(), reader, editor]) {
 }
 assert.equal((await fetch(base + "/cdr-calendar?month=2027-01")).status, 403);
 console.log("Reservas privadas verificadas");
+for (const client of [api(), reader, editor])
+  await denied(client("/items/inquiries"));
+assert.equal(
+  (await fetch(base + "/cdr-inquiries", { method: "POST" })).status,
+  403,
+);

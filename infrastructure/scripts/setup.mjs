@@ -1,3 +1,4 @@
+import { boutique } from "./boutique.mjs";
 import { seedAmenities, upgradeAmenities } from "./amenities.mjs";
 import { seedRooms } from "./rooms.mjs";
 import { administration, reservations } from "./reservations.mjs";
@@ -204,4 +205,5 @@ await administration(request);
 await seedRooms(request);
 await seedAmenities(request);
 await upgradeAmenities(request);
+await boutique(request);
 console.log("CMS configurado");

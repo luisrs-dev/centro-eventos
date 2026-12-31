@@ -1,0 +1,527 @@
+---
+import type { Content } from "../../lib/directus";
+import { asset, safe, whatsapp } from "../../lib/links";
+import { heroMedia } from "../../lib/hero";
+import { origin } from "../../lib/seo";
+import { cover } from "../../lib/rooms";
+import BrandMark from "../../components/BrandMark.astro";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Pause,
+  Play,
+  Menu,
+  MessageCircle,
+  MapPin,
+  Plus,
+  ChevronDown,
+  Camera,
+  ArrowUp,
+} from "@lucide/astro";
+import Inquiry from "./Inquiry.astro";
+import "./theme.css";
+import "./sections.css";
+interface Props {
+  data: Content;
+}
+const { data } = Astro.props;
+const { site: s, h, media, services, rooms, facilities } = data;
+const real = (id?: string | null) =>
+  id &&
+  media.has(id) &&
+  !media.get(id)?.title.startsWith("Ilustración referencial")
+    ? id
+    : undefined;
+const hero = heroMedia(h, media);
+const park = real(h.boutique_park_image),
+  pool = real(h.boutique_pool_image),
+  event = real(h.boutique_event_image);
+const photo = real(hero.cover) || park || pool;
+const video = hero.video;
+const wa = whatsapp(s.whatsapp);
+const words = (h.boutique_title || h.hero_title || s.business_name)
+  .trim()
+  .split(/\s+/);
+const accent = words.pop();
+const photos = [
+  ...new Set(
+    [...data.gallery.map((g) => real(g.file)), event, pool, park].filter(
+      (id): id is string => !!id,
+    ),
+  ),
+];
+const nav = [
+  ["Experiencias", "experiencias", h.services_enabled && services.length],
+  ["El complejo", "complejo", true],
+  ["Salones", "salones", h.rooms_enabled && rooms.length],
+  ["Instalaciones", "instalaciones", h.facilities_enabled],
+  ["Galería", "galeria", h.gallery_enabled && photos.length],
+  ["Contacto", "contacto", true],
+].filter((x) => x[2]);
+const spaces = facilities.filter((f) => !f.is_room);
+const highlights = [
+  "piscinas",
+  "areas-verdes",
+  "cancha-de-futbol",
+  "parrillas-y-quinchos",
+  "juegos-infantiles",
+]
+  .map((slug) => spaces.find((f) => f.slug === slug))
+  .filter((f) => !!f);
+const description = h.boutique_description;
+const img = (id: string) => asset(id, 960);
+const backgrounds = new Map([
+  ["paseos-de-curso", event],
+  ["matrimonios", pool],
+  ["eventos-empresariales", park],
+  ["cumpleanos-infantiles", photo],
+]);
+const brand = s.business_name;
+---
+
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>{brand} · Centro de eventos en Linares</title>
+    <meta name="robots" content="noindex,follow" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={origin(Astro.url) + "/home-2"} />
+    <meta property="og:title" content={h.boutique_title} />
+    <meta property="og:description" content={description} />
+    {
+      photo && (
+        <meta property="og:image" content={origin(Astro.url) + img(photo)} />
+      )
+    }
+    {s.favicon && <link rel="icon" href={asset(s.favicon, 240)} />}
+  </head>
+  <body>
+    <a href="#principal" class="skip">Saltar al contenido</a>
+    <header class="top">
+      <div class="frame">
+        <a class="brand" href="#principal" aria-label={brand}
+          >{
+            s.logo && media.has(s.logo) ? (
+              <img alt={brand} src={asset(s.logo, 240)} />
+            ) : (
+              <>
+                <>
+                  <BrandMark />
+                  <span>
+                    <small>Complejo</small>
+                    {brand.replace(/^Complejo /, "")}
+                  </span>
+                </>
+              </>
+            )
+          }</a
+        >
+        <nav aria-label="Principal">
+          {nav.map(([name, key]) => <a href={"#" + key}>{name}</a>)}
+        </nav>
+        <a href="#buscar" class="btn gold" data-quote
+          >Cotizar evento <ArrowUpRight size={17} /></a
+        >
+        <details>
+          <summary aria-label="Menú"><Menu size={26} /></summary><nav
+            aria-label="Navegación móvil"
+          >
+            {nav.map(([name, key]) => <a href={"#" + key}>{name}</a>)}
+          </nav>
+        </details>
+      </div>
+    </header>
+    <main id="principal">
+      <section class="hero">
+        {photo && <img alt="" src={asset(photo, 1280)} fetchpriority="high" />}
+        {
+          video && (
+            <video
+              muted
+              playsinline
+              loop
+              preload="none"
+              aria-hidden="true"
+              poster={photo && asset(photo, 1280)}
+              data-src={asset(video)}
+            />
+          )
+        }
+        <div class="intro">
+          <p class="kicker">
+            {s.city} · {s.region || "Región del Maule"}, Chile
+          </p>
+          <h1>{words.join(" ")} <em>{accent}</em></h1>
+          <p>{description}</p>
+          <div class="actions">
+            <a class="btn gold" href="#buscar"
+              >{h.boutique_cta}<ArrowRight size={18} /></a
+            ><a class="btn ghost" href="#complejo"
+              >{h.boutique_secondary}<ChevronDown size={18} /></a
+            >
+          </div>
+        </div>
+        {
+          video && (
+            <button
+              hidden
+              class="play"
+              aria-label="Reproducir video"
+              aria-pressed="false"
+            >
+              <>
+                <Play class="start" size={17} />
+                <Pause class="stop" size={17} />
+              </>
+            </button>
+          )
+        }
+      </section>
+      <Inquiry data={data} />
+      {
+        h.highlights_enabled && (
+          <section aria-label={h.highlights_title} class="frame stats">
+            {data.highlights.map((x) => (
+              <p>
+                <strong>{x.title}</strong>
+                <span>{x.subtitle}</span>
+              </p>
+            ))}
+          </section>
+        )
+      }
+      {
+        h.services_enabled && services.length > 0 && (
+          <section class="paper section" id="experiencias">
+            <div class="frame">
+              <div class="row">
+                <>
+                  <div>
+                    <>
+                      <p class="kicker">Experiencias</p>
+                      <h2>{h.boutique_experiences}</h2>
+                    </>
+                  </div>
+                  <a class="link" href="/servicios">
+                    Todos los servicios <ArrowUpRight size={18} />
+                  </a>
+                </>
+              </div>
+              <div class="experiences">
+                {services.map((item) => {
+                  const pic =
+                    real(item.hero_image) ||
+                    real(
+                      data.gallery.find(
+                        (g) =>
+                          g.service_id === item.id &&
+                          media.get(g.file)?.type.startsWith("image/"),
+                      )?.file,
+                    ) ||
+                    backgrounds.get(item.slug);
+                  return (
+                    <article class:list={["experience", { photo: pic }]}>
+                      {pic && <img loading="lazy" alt="" src={img(pic)} />}
+                      <div>
+                        <a href={"/servicios/" + item.slug + "?vista=2"}>
+                          <h3>
+                            {item.name} <ArrowUpRight size={20} />
+                          </h3>
+                        </a>
+                        <p>{item.short_description}</p>
+                        <button data-quote={item.slug} class="link">
+                          Cotizar <ArrowRight size={16} />
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )
+      }
+      <section id="complejo" class="frame section split">
+        <div>
+          <p class="kicker">El complejo</p><h2>{brand}</h2><p>
+            {h.boutique_intro}
+          </p><a class="link" href="/nosotros"
+            >Nuestra historia <ArrowUpRight size={18} /></a
+          >
+        </div>
+        {
+          (park || photo) && (
+            <figure class="photo">
+              <img
+                loading="lazy"
+                src={img((park || photo)!)}
+                alt={media.get((park || photo)!)?.title}
+              />
+            </figure>
+          )
+        }
+      </section>
+      {
+        h.rooms_enabled && rooms.length > 0 && (
+          <section class="dark section" id="salones">
+            <div class="frame">
+              <>
+                <p class="kicker">Salones de eventos</p>
+                <h2>{h.boutique_rooms}</h2>
+              </>
+              <div class="rooms">
+                {rooms.map((room, i) => {
+                  const pic = real(cover(data, room));
+                  return (
+                    <article>
+                      {pic && (
+                        <figure class="photo">
+                          <img src={img(pic)} alt={room.name} loading="lazy" />
+                        </figure>
+                      )}
+                      <span class="number">0{i + 1}</span>
+                      <h3>{room.name}</h3>
+                      <p>{room.short_description}</p>
+                      <div class="row">
+                        <a class="link" href={"/salones/" + room.slug}>
+                          Ver salón <ArrowUpRight size={17} />
+                        </a>
+                        <button data-quote data-space={room.slug}>
+                          Cotizar aquí <ArrowRight size={16} />
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )
+      }
+      {
+        h.facilities_enabled && (
+          <section class="section frame" id="instalaciones">
+            <>
+              <p class="kicker">Instalaciones</p>
+              <h2>{h.boutique_facilities}</h2>
+            </>
+            <div class="bento">
+              {highlights.map((item, i) => {
+                const pic =
+                  real(item.hero_image) ||
+                  [pool, park, undefined, undefined, event][i];
+                return (
+                  <a
+                    href={"/instalaciones/" + item.slug}
+                    class:list={["tile", { photo: pic }]}
+                  >
+                    {pic && <img loading="lazy" src={img(pic)} alt="" />}
+                    <h3>
+                      {item.name}
+                      <ArrowUpRight size={20} />
+                    </h3>
+                  </a>
+                );
+              })}
+            </div>
+            {h.amenities_enabled && (
+              <ul class="amenities">
+                {data.amenities.map((x) => (
+                  <li>{x.title}</li>
+                ))}
+              </ul>
+            )}
+            <a class="link" href="/instalaciones">
+              {h.facilities_cta_label} <ArrowUpRight size={18} />
+            </a>
+          </section>
+        )
+      }
+      {
+        h.gallery_enabled && photos.length > 0 && (
+          <section class="paper section" id="galeria">
+            <div class="frame">
+              <>
+                <p class="kicker">Galería</p>
+                <h2>Postales del complejo</h2>
+              </>
+              <div class="photos">
+                {photos.map((id) =>
+                  media.get(id)?.type.startsWith("video/") ? (
+                    <video
+                      controls
+                      preload="none"
+                      playsinline
+                      src={asset(id)}
+                      aria-label={media.get(id)?.title}
+                    />
+                  ) : (
+                    <a class="photo" href={img(id)} target="_blank">
+                      <img
+                        alt={media.get(id)?.title}
+                        loading="lazy"
+                        src={img(id)}
+                      />
+                    </a>
+                  ),
+                )}
+              </div>
+              {h.testimonials_enabled &&
+                data.quotes.map((q) => (
+                  <blockquote>
+                    “{q.content}”<cite>{q.author_name}</cite>
+                  </blockquote>
+                ))}
+            </div>
+          </section>
+        )
+      }
+      <section class="dark section" id="disponibilidad">
+        <div class="frame invitation">
+          <p class="kicker">Disponibilidad y cotización</p><h2>
+            {h.boutique_question}
+          </h2><p>{h.availability_description}</p><div class="actions">
+            <button class="btn gold" data-quote
+              >Solicitar cotización <ArrowRight size={18} /></button
+            ><a href="/disponibilidad" class="btn ghost">Ver calendario</a>
+          </div>
+        </div>
+      </section>
+      {
+        h.faqs_enabled && data.faqs.length > 0 && (
+          <section class="frame section split faq">
+            <>
+              <div>
+                <>
+                  <p class="kicker">Antes de tu visita</p>
+                  <h2>{h.faqs_title}</h2>
+                </>
+              </div>
+              <div>
+                {data.faqs.map((x) => (
+                  <details>
+                    <summary>
+                      {x.question}
+                      <Plus size={20} />
+                    </summary>
+                    <p>{x.answer}</p>
+                  </details>
+                ))}
+              </div>
+            </>
+          </section>
+        )
+      }
+      <section class="paper section" id="contacto">
+        <div class="frame row">
+          <div>
+            <p class="kicker"><MapPin size={17} /> {s.city}, Chile</p><h2>
+              {h.contact_title || "Visítanos"}
+            </h2><p>{s.address}, {s.city}</p>
+            {
+              safe(s.google_maps_url) && (
+                <a class="link" href={safe(s.google_maps_url)}>
+                  Cómo llegar <ArrowUpRight size={17} />
+                </a>
+              )
+            }
+          </div>
+          <div>
+            {
+              wa && (
+                <a class="btn" href={wa}>
+                  <MessageCircle size={19} />
+                  WhatsApp
+                </a>
+              )
+            }{
+              s.email && (
+                <a class="link" href={"mailto:" + s.email}>
+                  {s.email}
+                </a>
+              )
+            }{
+              safe(s.instagram_url) && (
+                <a class="link" href={safe(s.instagram_url)}>
+                  <Camera size={17} />
+                  Instagram
+                </a>
+              )
+            }
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="dark">
+      <div class="frame row">
+        <span>© {new Date().getFullYear()} {brand}</span><a
+          href="/politica-de-privacidad">Privacidad</a
+        ><a href="#principal">Volver arriba <ArrowUp size={16} /></a>
+      </div>
+    </footer>
+    <div class="dock">
+      <button class="btn" data-quote>Cotizar evento</button>{
+        wa && (
+          <a class="btn gold" href={wa}>
+            <MessageCircle size={17} />
+            WhatsApp
+          </a>
+        )
+      }
+    </div>
+    <script>
+      const topbar = document.querySelector(".top")!;
+      const menu = topbar.querySelector("details")!;
+      function update() {
+        topbar.classList.toggle("solid", scrollY > 28);
+      }
+      update();
+      window.addEventListener("scroll", update, { passive: true });
+      menu
+        .querySelectorAll("a")
+        .forEach((a) => (a.onclick = () => (menu.open = false)));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") menu.open = false;
+      });
+      const clip = document.querySelector<HTMLVideoElement>(".hero video");
+      const control = document.querySelector<HTMLButtonElement>(".play");
+      if (clip && control) {
+        const motion = matchMedia("(prefers-reduced-motion: reduce)");
+        control.hidden = false;
+        function state() {
+          const active = !clip!.paused;
+          control!.setAttribute("aria-pressed", String(active));
+          control!.setAttribute(
+            "aria-label",
+            active ? "Pausar video" : "Reproducir video",
+          );
+        }
+        const play = () => {
+          if (!clip.hasAttribute("src")) clip.src = clip.dataset.src!;
+          clip.muted = true;
+          void clip.play().catch(state);
+        };
+        clip.onplaying = clip.onpause = state;
+        clip.onerror = () => {
+          clip.remove();
+          control.remove();
+        };
+        control.onclick = () => (clip.paused ? play() : clip.pause());
+        motion.onchange = () => {
+          if (motion.matches) clip.pause();
+        };
+        if (
+          !motion.matches &&
+          !(navigator as Navigator & { connection?: { saveData: boolean } })
+            .connection?.saveData
+        )
+          play();
+      }
+    </script>
+  </body>
+</html>

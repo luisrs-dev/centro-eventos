@@ -63,3 +63,9 @@ En **Sitio web → Testimonios** registra opiniones reales y autorizadas. El tex
 En **Página de inicio → Hero**, elige un MP4 o WebM de la carpeta **Publicados CDR**. Conserva la imagen principal y, si tienes una versión para celulares, la imagen móvil. El póster es opcional. Si queda vacío, se usa la fotografía principal mientras carga el video.
 
 El video tiene prioridad si la web puede leerlo. Se reproduce en silencio y en bucle con un botón para pausar o continuar. El video intenta comenzar automáticamente al abrir la portada. Si el navegador bloquea el inicio, el botón permite reproducirlo manualmente. Activar movimiento reducido durante la reproducción lo pausa. Si falla la reproducción por un archivo inaccesible o incompatible, se recupera la foto disponible. Para volver a la fotografía quita solo la selección del video y guarda. Los cambios pueden tardar hasta 120 segundos con la caché local.
+
+## Portada alternativa
+
+En Sitio web → Página de inicio → Portada alternativa · Home 2 puedes editar textos y seleccionar tres fotos de Publicados CDR. La versión comparte el video, servicios y salones con la portada anterior. Para revisar abre /home-2. Cualquier persona con el enlace puede verla.
+
+En Gestión de eventos → Solicitudes de cotización revisa las pendientes y actualiza su estado al contactar al cliente. Si falta la fecha, acuerda opciones. Para cerrar un arriendo, vuelve a comprobar la disponibilidad y registra la reserva confirmada en Reservas. Cambiar el estado de la solicitud por sí solo deja la fecha libre.

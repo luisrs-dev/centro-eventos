@@ -56,3 +56,7 @@ La versión 4.4 actualiza la [cuadrícula de instalaciones y beneficios](http://
 La [web pública](https://complejodonroberto.cl/) se actualiza con deploy:vps. Abre [Directus](https://admin.complejodonroberto.cl/admin/login) con tu cuenta. El túnel SSH es opcional. Consulta la [guía de acceso, despliegue y respaldos](docs/DEPLOYMENT.md). Desde main y con el árbol limpio, usa `pnpm deploy:vps --dry-run`, `git push origin main`, `pnpm deploy:vps` y `pnpm preview:vps`.
 
 Durante la mantención, revisa la [web completa](https://complejodonroberto.cl/home). El [procedimiento para restaurar el inicio](docs/DEPLOYMENT.md#mantención-temporal) solo requiere actualizar Astro.
+
+### Comparar portadas
+
+Ejecuta `pnpm local:init` y `pnpm dev`. Abre `/home` y `/home-2` en el servidor local. Si Directus estaba abierto al incorporar la extensión, ejecuta `pnpm compose restart cms` antes de inicializar. Usa `pnpm test:clean` para probar envíos con datos sintéticos en el entorno aislado.
