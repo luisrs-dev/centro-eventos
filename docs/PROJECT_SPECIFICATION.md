@@ -1479,18 +1479,17 @@ El proyecto se desplegará en un VPS de Hostinger con Ubuntu, Nginx y certificad
 Ruta habitual:
 
 ```text
-/home/repositories/complejo-don-roberto
+/home/repositories/centro-eventos
 ```
 
-Dominios propuestos:
+Dominio principal y alias con redirección:
 
 ```text
 complejodonroberto.cl
 www.complejodonroberto.cl
-admin.complejodonroberto.cl
 ```
 
-La disponibilidad de los dominios deberá confirmarse.
+Ambos nombres están activos con HTTPS. Directus queda privado por SSH.
 
 Utilizar Docker Compose para gestionar:
 
@@ -1513,7 +1512,7 @@ Configurar:
 
 PostgreSQL no debe exponerse públicamente.
 
-Astro y Directus deben quedar detrás de Nginx.
+Nginx publica Astro. Directus queda en la red privada y se administra por túnel SSH.
 
 Los puertos internos deben ser configurables para evitar conflictos con otros proyectos del VPS.
 

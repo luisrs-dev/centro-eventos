@@ -1,28 +1,39 @@
-# Solo como referencia para la futura publicación con certificados reales.
 server {
-    listen 443 ssl;
-    server_name sitio.example.org;
-    ssl_certificate /ruta/sitio/fullchain.pem;
-    ssl_certificate_key /ruta/sitio/privkey.pem;
+    listen 80;
+    server_name complejodonroberto.cl www.complejodonroberto.cl;
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/cdr-acme;
+        try_files $uri =404;
+    }
     location / {
-        proxy_pass http://127.0.0.1:19434;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_http_version 1.1;
+        return 301 https://complejodonroberto.cl$request_uri;
     }
 }
 server {
     listen 443 ssl;
-    server_name admin.example.org;
-    ssl_certificate /ruta/admin/fullchain.pem;
-    ssl_certificate_key /ruta/admin/privkey.pem;
-    client_max_body_size 64m;
+    server_name www.complejodonroberto.cl;
+    ssl_certificate /etc/letsencrypt/live/complejodonroberto.cl/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/complejodonroberto.cl/privkey.pem;
+    return 301 https://complejodonroberto.cl$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name complejodonroberto.cl;
+    ssl_certificate /etc/letsencrypt/live/complejodonroberto.cl/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/complejodonroberto.cl/privkey.pem;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    location ~ ^/(admin|items|auth|server|files|assets|users|graphql)(/|$) { return 404; }
+    location ~ /\. { return 404; }
     location / {
-        proxy_pass http://127.0.0.1:19435;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass http://127.0.0.1:19434;
+        proxy_set_header Host complejodonroberto.cl;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Host complejodonroberto.cl;
         proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Forwarded "";
+        proxy_set_header Connection "";
         proxy_http_version 1.1;
+        proxy_buffering off;
     }
 }

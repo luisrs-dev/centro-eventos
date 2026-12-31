@@ -80,3 +80,7 @@ El video solicita reproducción automática nativa al cargar y sincroniza el bot
 ### 30 de diciembre de 2026 · Preparación del VPS
 
 Se incorporaron init:vps, deploy:vps y preview:vps para revisión privada por SSH con contenido base. El destino exclusivo es /home/repositories/centro-eventos. El ensayo local con Docker y volúmenes temporales comprobó la salud de los tres servicios y las rutas de inicio, salones y disponibilidad. Pasaron los controles del CMS y diez recorridos locales. La publicación pública y la migración de archivos quedan fuera de esta entrega.
+
+### 31 de diciembre de 2026 · Publicación HTTPS
+
+Se publicó https://complejodonroberto.cl con autorización expresa, previa copia de la base y los archivos. El DNS ya apuntaba al VPS. Se instalaron el sitio Nginx y el certificado de ambos nombres con renovación automática. Astro utiliza la URL pública y Directus conserva el acceso por SSH. Se comprobaron redirecciones 301, portada, video, salones, disponibilidad, canonical, robots y sitemap. Las rutas administrativas consultadas devolvieron 404. La etapa de cotizaciones y los datos pendientes de los salones siguen separados de esta publicación.

@@ -53,4 +53,4 @@ La versión 4.4 actualiza la [cuadrícula de instalaciones y beneficios](http://
 
 ## VPS
 
-Consulta la [guía de revisión privada, despliegue y respaldos](docs/DEPLOYMENT.md). Desde main y con el árbol limpio, usa `pnpm deploy:vps --dry-run`, `git push origin main`, `pnpm deploy:vps` y `pnpm preview:vps`.
+La [web pública](https://complejodonroberto.cl/) se actualiza con deploy:vps. Directus sigue privado por SSH. Consulta la [guía de acceso, despliegue y respaldos](docs/DEPLOYMENT.md). Desde main y con el árbol limpio, usa `pnpm deploy:vps --dry-run`, `git push origin main`, `pnpm deploy:vps` y `pnpm preview:vps`.

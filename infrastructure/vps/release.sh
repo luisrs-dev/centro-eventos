@@ -12,7 +12,7 @@ dc config -q
 dc build setup web
 if [ -L "$root/current" ]; then
   # Respaldar la versión anterior antes de iniciar cambios.
-  (cd "$root/current" && bash infrastructure/vps/backup.sh)
+  (cd -P "$root/current" && bash infrastructure/vps/backup.sh)
 fi
 dc up -d --wait --wait-timeout 360 db cms
 dc run --rm --no-deps -T setup
