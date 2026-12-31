@@ -1489,7 +1489,7 @@ complejodonroberto.cl
 www.complejodonroberto.cl
 ```
 
-Ambos nombres están activos con HTTPS. Directus queda privado por SSH.
+Ambos nombres están activos con HTTPS. Directus dispone del subdominio HTTPS admin.complejodonroberto.cl.
 
 Utilizar Docker Compose para gestionar:
 
@@ -1512,7 +1512,7 @@ Configurar:
 
 PostgreSQL no debe exponerse públicamente.
 
-Nginx publica Astro. Directus queda en la red privada y se administra por túnel SSH.
+Nginx publica Astro. El puerto de Directus permanece en loopback y Nginx publica el panel administrativo por HTTPS.
 
 Los puertos internos deben ser configurables para evitar conflictos con otros proyectos del VPS.
 

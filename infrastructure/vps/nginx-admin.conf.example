@@ -1,0 +1,49 @@
+# Incluir desde el contexto http de Nginx.
+map $uri $cdr_auth_client {
+    default "";
+    ~*^/auth/(login|password|otp)(/|$) $binary_remote_addr;
+}
+limit_req_zone $cdr_auth_client zone=cdr_admin_auth:1m rate=10r/m;
+map $http_upgrade $cdr_admin_connection {
+    default upgrade;
+    '' close;
+}
+
+server {
+    listen 80;
+    server_name admin.complejodonroberto.cl;
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/cdr-acme;
+        try_files $uri =404;
+    }
+    location / { return 301 https://admin.complejodonroberto.cl$request_uri; }
+}
+
+server {
+    listen 443 ssl;
+    server_name admin.complejodonroberto.cl;
+    ssl_certificate /etc/letsencrypt/live/admin.complejodonroberto.cl/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/admin.complejodonroberto.cl/privkey.pem;
+    client_max_body_size 100m;
+    add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
+    add_header Strict-Transport-Security "max-age=15552000" always;
+    limit_req zone=cdr_admin_auth burst=5 nodelay;
+    limit_req_status 429;
+    location = / { return 302 /admin/login; }
+    location = /robots.txt { default_type text/plain; return 200 "User-agent: *\nDisallow: /\n"; }
+    location ~ ^/(cdr-calendar|server/health|users/register)(/|$) { return 404; }
+    location / {
+        proxy_pass http://127.0.0.1:19435;
+        proxy_http_version 1.1;
+        proxy_set_header Host admin.complejodonroberto.cl;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Host admin.complejodonroberto.cl;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header Forwarded "";
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $cdr_admin_connection;
+        proxy_cookie_flags ~ secure;
+        proxy_read_timeout 120s;
+    }
+}

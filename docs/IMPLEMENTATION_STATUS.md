@@ -84,3 +84,7 @@ Se incorporaron init:vps, deploy:vps y preview:vps para revisión privada por SS
 ### 31 de diciembre de 2026 · Publicación HTTPS
 
 Se publicó https://complejodonroberto.cl con autorización expresa, previa copia de la base y los archivos. El DNS ya apuntaba al VPS. Se instalaron el sitio Nginx y el certificado de ambos nombres con renovación automática. Astro utiliza la URL pública y Directus conserva el acceso por SSH. Se comprobaron redirecciones 301, portada, video, salones, disponibilidad, canonical, robots y sitemap. Las rutas administrativas consultadas devolvieron 404. La etapa de cotizaciones y los datos pendientes de los salones siguen separados de esta publicación.
+
+### 31 de diciembre de 2026 · Acceso a Directus por subdominio
+
+Se respaldaron los datos y se habilitó admin.complejodonroberto.cl con certificado propio, redirección al formulario, límites de acceso y renovación por Certbot. Se comprobó el formulario móvil, el inicio y cierre de una sesión, el rechazo de consultas anónimas a portada y reservas, el video y el calendario público. Las cuentas mantienen sus credenciales y el segundo factor queda pendiente de enrolamiento individual.

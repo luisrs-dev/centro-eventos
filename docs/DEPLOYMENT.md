@@ -1,6 +1,6 @@
-# Web pública y administración privada del VPS
+# Sitio web y administración del VPS
 
-El repositorio es [centro-eventos](https://github.com/luisrs-dev/centro-eventos). La rama de entrega es main. El Mac envía un archivo de Git por SSH a /home/repositories/centro-eventos. El servidor no necesita acceso a GitHub. Docker Compose usa el proyecto cdr-centro-eventos con volúmenes persistentes para PostgreSQL y archivos de Directus. Solo Astro y Directus escuchan en la interfaz local del VPS. Nginx publica únicamente Astro en [complejodonroberto.cl](https://complejodonroberto.cl/). Directus permanece privado. Los siguientes despliegues actualizan la web pública.
+El repositorio es [centro-eventos](https://github.com/luisrs-dev/centro-eventos). La rama de entrega es main. El Mac envía un archivo de Git por SSH a /home/repositories/centro-eventos. El servidor no necesita acceso a GitHub. Docker Compose usa el proyecto cdr-centro-eventos con volúmenes persistentes para PostgreSQL y archivos de Directus. Solo Astro y Directus escuchan en la interfaz local del VPS. Nginx publica Astro en [complejodonroberto.cl](https://complejodonroberto.cl/) y el panel de [Directus](https://admin.complejodonroberto.cl/admin/login) en un subdominio independiente con HTTPS. Los siguientes despliegues actualizan la web pública.
 
 ## Preparación inicial
 
@@ -41,8 +41,14 @@ Para revertir código compatible selecciona la versión previa y ejecuta desde e
 
 ## Dominio público
 
-SITE_URL=https://complejodonroberto.cl en el .env del VPS. Mantener CMS_PUBLIC_URL=http://127.0.0.1:19435 y los puertos de Compose en loopback. No publicar un subdominio administrativo. El acceso a Directus se realiza mediante `pnpm preview:vps`. No vuelvas a ejecutar init:vps en el servidor configurado.
+SITE_URL=https://complejodonroberto.cl en el .env del VPS. Mantener CMS_PUBLIC_URL=https://admin.complejodonroberto.cl y los puertos de Compose en loopback. El túnel de revisión sigue disponible como alternativa. No vuelvas a ejecutar init:vps en el servidor configurado.
 
 El archivo infrastructure/vps/nginx.conf.example reproduce el sitio activo en /etc/nginx/sites-available/complejodonroberto.cl. Nginx redirige HTTP y www a la URL principal y conserva la ruta de validación de Certbot en /var/www/cdr-acme. El temporizador certbot.timer renueva el certificado de ambos nombres. El hook cdr-reload-nginx verifica la configuración y recarga Nginx tras renovar este certificado. La configuración del proxy y los certificados se administran fuera del despliegue de la aplicación.
 
 Compose monta el secreto db_access a partir de DB_PASSWORD. PostgreSQL y Directus lo leen desde /run/secrets/db_access. Usa Docker Compose con soporte para secretos procedentes de variables de entorno.
+
+## Panel administrativo
+
+El archivo infrastructure/vps/nginx-admin.conf.example refleja el sitio de Nginx habilitado para admin.complejodonroberto.cl. El origen redirige a /admin/login. Solo se expone mediante HTTPS con certificado independiente, renovación por webroot y hook cdr-admin-reload. El proxy admite cuerpos de hasta 100 MB, marca las cookies como Secure y limita el acceso a rutas de autenticación a diez solicitudes por minuto por IP con una ráfaga de cinco. El límite efectivo de archivos depende también del CMS.
+
+Activar el segundo factor individualmente desde cada cuenta y guardar los códigos de recuperación fuera del repositorio. No compartir la cuenta administrativa. Para volver al acceso exclusivo por SSH, deshabilitar solamente el sitio administrativo en Nginx, validar y recargar Nginx, restaurar CMS_PUBLIC_URL en el .env del servidor y recrear solo cms con la configuración Compose del proyecto.
