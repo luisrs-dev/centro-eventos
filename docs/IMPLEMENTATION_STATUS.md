@@ -88,3 +88,7 @@ Se publicó https://complejodonroberto.cl con autorización expresa, previa copi
 ### 31 de diciembre de 2026 · Acceso a Directus por subdominio
 
 Se respaldaron los datos y se habilitó admin.complejodonroberto.cl con certificado propio, redirección al formulario, límites de acceso y renovación por Certbot. Se comprobó el formulario móvil, el inicio y cierre de una sesión, el rechazo de consultas anónimas a portada y reservas, el video y el calendario público. Las cuentas mantienen sus credenciales y el segundo factor queda pendiente de enrolamiento individual.
+
+### 31 de diciembre de 2026 · Mantención temporal
+
+La raíz presenta un aviso sin menú, independiente del CMS. La revisión se hace desde /home. El logo y los enlaces internos de inicio siguen la modalidad configurada. Se conservaron el calendario, los salones y la administración. Se validaron vistas de escritorio y móvil, lint, tipos, compilación, pruebas unitarias y once recorridos locales de integración.

@@ -1,3 +1,4 @@
+import { homePath, maintenance } from "../../src/lib/maintenance";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -31,7 +32,7 @@ test("publicación SSR, persistencia y borradores sin JavaScript", async ({
   expect(result.ok()).toBe(true);
   const path = items + "/" + (await result.json()).data.id;
   try {
-    const response = await page.goto("/");
+    const response = await page.goto(homePath);
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).not.toBeEmpty();
     await expect(page.getByText(slug)).toHaveCount(0);
@@ -91,11 +92,11 @@ test("portada y navegación móvil por teclado sin JavaScript", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto(homePath);
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("link[rel=canonical]")).toHaveCount(1);
   await expect(page.locator("meta[name=robots][content*=noindex]")).toHaveCount(
-    0,
+    maintenance ? 1 : 0,
   );
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
@@ -198,7 +199,7 @@ test("mapa del sitio, páginas interiores y enlaces publicados", async ({
       const media = await request.get(path + "?w=1942");
       expect(media.ok()).toBe(true);
       expect(media.headers()["content-type"]).toMatch(/^image\//);
-    } else expect(urls, path).toContain(path);
+    } else if (path !== homePath) expect(urls, path).toContain(path);
   }
 });
 test("los artículos sin publicar quedan fuera del sitio", async ({
@@ -307,7 +308,7 @@ test("salones con enlaces anteriores y consulta contextual", async ({
   page,
   request,
 }) => {
-  await page.goto("/");
+  await page.goto(homePath);
   await expect(page.locator("#salones .hall")).toHaveCount(2);
   for (const slug of ["salon-josefina", "salon-vicente"]) {
     const url = "/salones/" + slug;
@@ -327,4 +328,34 @@ test("salones con enlaces anteriores y consulta contextual", async ({
     await expect(page.getByText("Tu consulta es por")).toContainText(name);
   }
   expect((await request.get("/salones/inexistente")).status()).toBe(404);
+});
+test("mantención sin menú y retorno al inicio de revisión", async ({
+  page,
+  request,
+}) => {
+  test.skip(!maintenance, "Portada normal");
+  for (const width of [390, 1366]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Sitio en mantención",
+    );
+    await expect(page.locator("nav,header,footer,a,button,video")).toHaveCount(
+      0,
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain(
+    "/home<",
+  );
+  await page.goto("/salones");
+  await page.locator(".brand").click();
+  await expect(page).toHaveURL(/\/home$/);
+  await expect(page.locator(".desktop")).toBeVisible();
+  await expect(page.locator(".desktop a").first()).toHaveAttribute(
+    "href",
+    "/home",
+  );
 });

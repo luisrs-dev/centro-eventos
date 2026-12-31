@@ -1,4 +1,5 @@
 ---
+import { homePath } from "../../lib/maintenance";
 import { getContent } from "../../lib/directus";
 import { previous } from "../../lib/seo";
 import { facts, cover } from "../../lib/rooms";
@@ -47,7 +48,7 @@ const wa = whatsapp(data?.site.whatsapp || null, room?.name);
       {room ? (
         <section class="wrap block interior">
           <nav class="crumb">
-            <a href="/">Inicio</a> / <a href="/salones">Salones</a> /{" "}
+            <a href={homePath}>Inicio</a> / <a href="/salones">Salones</a> /{" "}
             {room.name}
           </nav>
           <h1>{room.name}</h1>

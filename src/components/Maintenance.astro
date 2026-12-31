@@ -1,0 +1,154 @@
+---
+import "../styles/global.css";
+import BrandMark from "./BrandMark.astro";
+import { origin } from "../lib/seo";
+---
+
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sitio en mantención | Complejo Don Roberto</title>
+    <meta
+      name="description"
+      content="Estamos renovando el sitio web del Complejo Don Roberto, centro de eventos en Linares. Volveremos pronto."
+    />
+    <link rel="canonical" href={origin(Astro.url) + "/"} />
+  </head>
+  <body>
+    <main>
+      <div class="identity">
+        <BrandMark /><span><small>Complejo</small>Don Roberto</span>
+      </div>
+      <div class="message">
+        <p class="place">Linares · Región del Maule</p>
+        <h1>Sitio en <em>mantención</em></h1>
+        <p>Estamos renovando nuestra página web.<br />¡Volvemos pronto!</p>
+      </div>
+      <svg
+        class="land"
+        viewBox="0 0 1440 310"
+        preserveAspectRatio="xMidYMax slice"
+        aria-hidden="true"
+      >
+        <defs>
+          <g id="tree"
+            ><path
+              d="M0 0C-40 0-30-50-12-92Q0-124 12-92C30-50 40 0 0 0"
+              fill="#16835f"></path><path
+              d="M0 16V-65M0-23l12-17M0-39l-11-14"
+              fill="none"
+              stroke="#075647"
+              stroke-width="5"
+              stroke-linecap="round"></path></g
+          >
+        </defs>
+        <circle cx="720" cy="175" r="99" fill="#ffedaa"></circle>
+        <circle cx="720" cy="175" r="77" fill="#ffd438"></circle>
+        <path d="M0 80Q210 48 420 130T920 121T1440 60V310H0" fill="#a7de93"
+        ></path>
+        <path d="M0 140Q220 6 595 155T1440 86V310H0" fill="#53b773"></path>
+        <path d="M0 203Q150 102 481 182T980 163T1440 116V310H0" fill="#138363"
+        ></path>
+        <use href="#tree" transform="translate(412 159) scale(1.15)"></use><use
+          href="#tree"
+          transform="translate(462 170) scale(.8)"></use>
+        <use href="#tree" transform="translate(974 165) scale(.9)"></use><use
+          href="#tree"
+          transform="translate(1023 155) scale(1.25)"></use>
+        <path d="M0 185Q240 237 575 200T1110 196T1440 178V310H0" fill="#79dced"
+        ></path>
+        <path d="M0 234Q300 193 666 247T1440 211V310H0" fill="#13afd2"></path>
+        <path d="M0 255Q290 324 705 270T1440 266V310H0" fill="#007e9e"></path>
+        <path
+          d="M659 209h114m-89 14h62m-35 14h35m-144 13h50m137-31h35"
+          stroke="white"
+          stroke-width="5"
+          opacity=".8"
+          stroke-linecap="round"></path>
+        <path
+          d="M535 58q12-3 20 8 6-13 18-14m310-22q10-2 16 7 8-9 15-8"
+          stroke="#08634e"
+          stroke-width="4"
+          stroke-linecap="round"
+          fill="none"></path>
+      </svg>
+    </main>
+  </body>
+</html>
+<style>
+  main {
+    display: flex;
+    min-height: 100svh;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+    background: linear-gradient(#effbff, #fff 54%, #e7f9ff);
+  }
+  .identity {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    text-align: left;
+    margin-top: clamp(30px, 7svh, 84px);
+    font: 1000 25px/1.12 Nunito;
+  }
+  small {
+    display: block;
+    font: 900 11px/1.5 Nunito;
+    text-transform: uppercase;
+    letter-spacing: 0.26em;
+  }
+  .message {
+    margin-block: auto;
+    padding: 54px 18px 14px;
+  }
+  .place {
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: clamp(11px, 1.4vw, 14px);
+    color: var(--leaf);
+  }
+  h1 {
+    font: 1000 clamp(36px, 6vw, 86px)/1.1 Nunito;
+    letter-spacing: -0.045em;
+    margin: 18px auto 28px;
+    text-wrap: balance;
+  }
+  em {
+    display: inline-block;
+    position: relative;
+    color: var(--pool);
+    font-style: normal;
+  }
+  em::after {
+    content: "";
+    background: var(--sun);
+    position: absolute;
+    left: 3%;
+    bottom: -0.07em;
+    width: 95%;
+    height: 0.09em;
+    border-radius: 50%;
+    transform: rotate(-1.5deg);
+  }
+  .message p:last-child {
+    font-size: clamp(17px, 2vw, 22px);
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .land {
+    width: 100%;
+    height: max(166px, 21.55vw);
+  }
+  @media (max-width: 600px) {
+    h1 {
+      font-size: clamp(36px, 11.4vw, 58px);
+    }
+    .land {
+      height: clamp(150px, 43vw, 235px);
+    }
+  }
+</style>

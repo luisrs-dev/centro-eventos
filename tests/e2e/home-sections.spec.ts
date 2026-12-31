@@ -1,3 +1,4 @@
+import { homePath } from "../../src/lib/maintenance";
 import { test, expect } from "@playwright/test";
 import { loadEnvFile } from "node:process";
 loadEnvFile();
@@ -11,7 +12,7 @@ test("comodidades y opiniones publicadas en portada", async ({
       !process.env.COMPOSE_PROJECT_NAME?.startsWith("cdr-check-"),
     "Solo en instancia temporal",
   );
-  await page.goto("/");
+  await page.goto(homePath);
   await expect(page.locator("#comodidades li")).toHaveCount(12);
   await expect(page.locator("#comodidades")).not.toContainText("Horno a leña");
   await expect(page.locator("#opiniones")).toHaveCount(0);

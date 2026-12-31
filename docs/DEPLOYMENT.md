@@ -52,3 +52,16 @@ Compose monta el secreto db_access a partir de DB_PASSWORD. PostgreSQL y Directu
 El archivo infrastructure/vps/nginx-admin.conf.example refleja el sitio de Nginx habilitado para admin.complejodonroberto.cl. El origen redirige a /admin/login. Solo se expone mediante HTTPS con certificado independiente, renovación por webroot y hook cdr-admin-reload. El proxy admite cuerpos de hasta 100 MB, marca las cookies como Secure y limita el acceso a rutas de autenticación a diez solicitudes por minuto por IP con una ráfaga de cinco. El límite efectivo de archivos depende también del CMS.
 
 Activar el segundo factor individualmente desde cada cuenta y guardar los códigos de recuperación fuera del repositorio. No compartir la cuenta administrativa. Para volver al acceso exclusivo por SSH, deshabilitar solamente el sitio administrativo en Nginx, validar y recargar Nginx, restaurar CMS_PUBLIC_URL en el .env del servidor y recrear solo cms con la configuración Compose del proyecto.
+
+## Mantención temporal
+
+Con MAINTENANCE=true (valor predeterminado), la raíz muestra un aviso sin navegación y /home ofrece la portada completa. Esta ruta se omite en sitemap.xml y solicita no indexación. Es un enlace compartible sin contraseña. Las secciones interiores siguen accesibles por sus URL y el subdominio administrativo funciona como siempre.
+
+Para finalizar la mantención, establece MAINTENANCE=false en /home/repositories/centro-eventos/.env. Desde el VPS ejecuta lo siguiente para actualizar únicamente Astro.
+
+```sh
+cd -P /home/repositories/centro-eventos/current
+docker compose -p cdr-centro-eventos --env-file /home/repositories/centro-eventos/.env -f docker-compose.yml -f compose.vps.yml --profile web up -d --no-deps --wait web
+```
+
+Verifica la portada en / y la redirección temporal de /home hacia /. El mismo procedimiento con true vuelve a activar el aviso.

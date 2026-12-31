@@ -20,7 +20,7 @@ for sql in history availability; do
   dc exec -T db psql -v ON_ERROR_STOP=1 -U directus < "infrastructure/scripts/$sql.sql"
 done
 dc up -d --wait --wait-timeout 180 web
-dc exec -T web node -e 'Promise.all(["/","/salones","/disponibilidad"].map(async path=>{const r=await fetch("http://127.0.0.1:4321"+path);if(!r.ok)process.exitCode=1}))'
+dc exec -T web node -e 'Promise.all(["/","/home","/salones","/disponibilidad"].map(async path=>{const r=await fetch("http://127.0.0.1:4321"+path);if(!r.ok)process.exitCode=1}))'
 link="$PWD.next"
 ln -s "releases/${PWD##*/}" "$link"
 mv -Tf "$link" "$root/current"

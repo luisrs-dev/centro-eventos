@@ -1,3 +1,4 @@
+import { homePath } from "../../src/lib/maintenance";
 import { test, expect } from "@playwright/test";
 test.use({ javaScriptEnabled: true });
 for (const width of [1350, 390]) {
@@ -5,7 +6,7 @@ for (const width of [1350, 390]) {
     "video automático con pausa y reanudación a " + width,
     async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/");
+      await page.goto(homePath);
       const video = page.locator(".hero video");
       test.skip(!(await video.count()), "La portada usa una fotografía");
       await expect(video).toHaveJSProperty("autoplay", true);

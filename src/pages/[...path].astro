@@ -1,4 +1,5 @@
 ---
+import { homePath } from "../lib/maintenance";
 import { getContent } from "../lib/directus";
 import { previous } from "../lib/seo";
 import { whatsapp, safe } from "../lib/links";
@@ -70,7 +71,7 @@ const service =
     >
       <section class="wrap block interior">
         <nav class="crumb" aria-label="Ruta de navegación">
-          <a href="/">{data.site.business_name}</a> /{" "}
+          <a href={homePath}>{data.site.business_name}</a> /{" "}
           {entry ? (
             <>
               <a href={"/" + key}>{page.title}</a> / {title}

@@ -1,0 +1,11 @@
+---
+import Home from "../components/Home.astro";
+import { getContent } from "../lib/directus";
+import { maintenance } from "../lib/maintenance";
+if (!maintenance) return Astro.redirect("/", 302);
+Astro.response.headers.set("Cache-Control", "no-store");
+const data = await getContent().catch(() => null);
+if (!data) Astro.response.status = 503;
+---
+
+<Home data={data} />

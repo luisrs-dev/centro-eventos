@@ -1,4 +1,5 @@
 ---
+import { homePath } from "../lib/maintenance";
 import { getContent } from "../lib/directus";
 import { availability } from "../features/availability/server";
 import { localDate } from "../features/availability/dates";
@@ -33,7 +34,7 @@ const initial = page ? await availability(query).catch(() => null) : null;
     >
       <section class="wrap block interior">
         <nav class="crumb">
-          <a href="/">{data.site.business_name}</a> / {page.title}
+          <a href={homePath}>{data.site.business_name}</a> / {page.title}
         </nav>
         <>
           <h1>{page.title}</h1>

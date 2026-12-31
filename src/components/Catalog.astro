@@ -1,4 +1,5 @@
 ---
+import { homePath } from "../lib/maintenance";
 import { tiles } from "../lib/illustrations";
 import type { Content } from "../lib/directus";
 import Site from "../layouts/Site.astro";
@@ -59,7 +60,7 @@ const related =
     >
       <section class="wrap block">
         <nav class="crumb">
-          <a href="/">{data.site.business_name}</a> /{" "}
+          <a href={homePath}>{data.site.business_name}</a> /{" "}
           <a href={"/" + kind}>{heading}</a>
           {item && " / " + item.name}
         </nav>

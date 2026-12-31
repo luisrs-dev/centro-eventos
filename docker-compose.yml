@@ -59,6 +59,7 @@ services:
       DIRECTUS_URL: http://cms:8055
       DIRECTUS_TOKEN: ${DIRECTUS_TOKEN:?}
       CACHE_SECONDS: ${CACHE_SECONDS}
+      MAINTENANCE: ${MAINTENANCE:-true}
       SITE_URL: ${SITE_URL:-}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4321/').then(r=>process.exit(r.ok?0:1))"]

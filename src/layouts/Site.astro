@@ -1,4 +1,6 @@
 ---
+import BrandMark from "../components/BrandMark.astro";
+import { homePath, homeLink } from "../lib/maintenance";
 import { Menu, MessageCircle, MapPin, ArrowUpRight } from "@lucide/astro";
 import type { Content } from "../lib/directus";
 import { asset, safe, whatsapp } from "../lib/links";
@@ -14,7 +16,8 @@ interface Props {
 }
 const { data, title, description, image, subject } = Astro.props;
 const { site: s, h } = data;
-const home = Astro.url.pathname === "/";
+const home =
+  Astro.url.pathname.replace(/\/$/, "") === homePath.replace(/\/$/, "");
 const name = s.business_name;
 const pageTitle = title || (home && h.seo_title) || s.default_seo_title || name;
 const desc =
@@ -26,7 +29,7 @@ const origin = getOrigin(Astro.url);
 const paths = Astro.url.pathname.split("/").filter(Boolean);
 const parent = data.pages.find((p) => p.page_key === paths[0]);
 const crumbs = [
-  { name, url: origin + "/" },
+  { name, url: origin + homePath },
   ...paths.map((part, index) => ({
     name:
       index === 0
@@ -136,7 +139,7 @@ const structured = {
     <a href="#principal" class="skip">Saltar al contenido</a>
     <header>
       <div class="wrap bar">
-        <a href="/" class="brand" aria-label={name}>
+        <a href={homePath} class="brand" aria-label={name}>
           {
             s.logo && data.media.has(s.logo) ? (
               <img
@@ -147,29 +150,7 @@ const structured = {
               />
             ) : (
               <>
-                <svg
-                  width="55"
-                  height="54"
-                  viewBox="0 0 60 56"
-                  aria-hidden="true"
-                >
-                  <>
-                    <circle cx="31" cy="20" r="11" fill="#ffca27" />
-                    <path
-                      d="M31 2v3m14 2-3 3M17 7l2 3M9 19h5m35 0h4"
-                      stroke="#ffbc08"
-                      stroke-width="3.4"
-                      stroke-linecap="round"
-                    />
-                    <path fill="#58af40" d="M2 32Q15 11 42 36Q20 30 2 32" />
-                    <path d="M4 34Q24 27 54 42Q27 38 4 34" fill="#086c51" />
-                    <path d="M29 29Q50 14 58 35Q45 37 29 29" fill="#138153" />
-                    <path
-                      d="M7 39Q18 36 31 41T53 44Q46 55 30 48T7 39"
-                      fill="#00a9d0"
-                    />
-                  </>
-                </svg>
+                <BrandMark />
                 <span>
                   {name.startsWith("Complejo ") ? (
                     <>
@@ -188,7 +169,7 @@ const structured = {
           {
             links.map((n) => (
               <a
-                href={n.url!}
+                href={homeLink(n.url!)}
                 aria-current={home && n.url === "/" ? "page" : undefined}
               >
                 {n.label}
@@ -208,7 +189,7 @@ const structured = {
           <summary aria-label="Menú principal"><Menu /></summary><nav
             aria-label="Móvil"
           >
-            {links.map((n) => <a href={n.url!}>{n.label}</a>)}
+            {links.map((n) => <a href={homeLink(n.url!)}>{n.label}</a>)}
           </nav>
         </details>
       </div>

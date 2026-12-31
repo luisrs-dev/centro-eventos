@@ -1,4 +1,5 @@
 ---
+import { homePath } from "../lib/maintenance";
 const { missing = false } = Astro.props;
 ---
 
@@ -19,6 +20,6 @@ const { missing = false } = Astro.props;
           ? "Página no encontrada"
           : "No pudimos cargar el contenido en este momento."
       }
-    </h1><a href="/">Volver al inicio</a></body
+    </h1><a href={homePath}>Volver al inicio</a></body
   >
 </html>
